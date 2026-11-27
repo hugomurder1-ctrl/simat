@@ -1,0 +1,14 @@
+[
+ {"layout":"ext","meSub":["حامل","Carrier"]},
+ {"layout":"ext","meSub":["صفة الثلاسيميا بيتا: حامل","β-thalassaemia trait: carrier"],"partner":["الخطيبة","Fiancée"],"partnerSub":["ضمن فحص الزواج","premarital screening"]},
+ {"layout":"ext","meSub":["حامل للصفة","Carrier"],"partner":["الخطيب","Fiancé"],"partnerSub":["ضمن فحص ما قبل الزواج","in premarital screening"]},
+ {"layout":"ext","meSub":["سارة: حاملة لصفة الخلايا المنجلية · نمط الهيموغلوبين FAS","Sara: sickle cell trait (carrier) · Hb pattern FAS"]},
+ {"layout":"ext","meSub":["يوسف: حامل · ريم: النتيجة قيد الإصدار","Yousef: carrier · Reem: result pending"],"partner":["الخطيبة","Fiancée"],"partnerSub":["ضمن فحص الزواج","premarital screening"]},
+ {"layout":"ext","meSub":["زوجان حاملان","Carrier couple"],"partner":["الزوج","Husband"]},
+ {"layout":"ext","meSub":["ثلاسيميا بيتا معتمدة على نقل الدم","Transfusion-dependent β-thalassaemia"]},
+ {"layout":"ext","me":["الطفلة","The child"],"meSub":["موضوع الجلسة","Session subject"]},
+ {"layout":"parents","meSub":["الوالدان","Parents"],"child":["المولودة","Newborn"],"childSub":["موضوع الجلسة","Session subject"]},
+ {"layout":"parents","meSub":["الوالدان","Parents"],"child":["الأبناء","Children"],"childSub":["موضوع الأسئلة","Subject of the questions"],"others":false},
+ {"layout":"parents","meSub":["الوالدان","Parents"],"child":["المولود","Newborn"],"childSub":["صفة الثلاسيميا بيتا","β-thalassaemia trait"]},
+ {"layout":"parents","meSub":["الوالدان","Parents"],"child":["المولود","Newborn"],"childSub":["صفة فقر الدم المنجلي","sickle cell trait"]}
+]

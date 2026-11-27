@@ -1,4 +1,4 @@
-/* My SIMAT — citizen portal (demo). One store, one render, delegated events. Nothing leaves the page. */
+/* My SIMAT — patient portal (demo), operated by a contracted healthcare provider (fictional). One store, one render, delegated events. Nothing leaves the page. */
 (function () {
   'use strict';
   var S = window.SIMAT, L = S.L, icon = S.icon, esc = S.esc;
@@ -21,6 +21,8 @@
     scd: { name: ['فقر الدم المنجلي', 'Sickle cell disease'], gene: 'HBB (HbS)', rulebook: 'SCD · v1.1', premarital: true,
       trait: ['صفة الخلايا المنجلية', 'Sickle cell trait'], disease: ['فقر الدم المنجلي (المرض)', 'Sickle cell disease (the disease)'] }
   };
+  /* suggested test shown to a relative only after he accepts and consents (spec F15) */
+  var RELTEST = { bthal: ['تعداد الدم مع تحليل الهيموغلوبين (HbA2)', 'a blood count with haemoglobin analysis (HbA2)'], scd: ['تحليل الهيموغلوبين (HPLC أو الرحلان الكهربائي)', 'haemoglobin analysis (HPLC or electrophoresis)'], cf: ['اختبار موجّه لمتغيّر جين CFTR المعروف في العائلة', 'a targeted test for the CFTR variant known in the family'] };
   var P = {
     single: { code: 'FAM-0427', cond: 'bthal', entry: 'premarital', init: ['ي', 'Y'], me: ['يوسف', 'Yousef'], age: 20,
       pick: ['يوسف · حامل للصفة، والخطيبة لم تُفحص', 'Yousef · carrier, fiancée not yet tested'],
@@ -32,11 +34,16 @@
       pick: ['هند وفيصل · نتيجة مولودتهما سارة', 'Hind & Faisal · baby Sara’s result'],
       role: ['والدا المولودة سارة (9 أيام)', 'Parents of baby Sara (9 days)'], partner: 'unknown', ped: 'fam0533' },
     relative: { code: 'CASE-1182', cond: 'bthal', entry: 'invite', init: ['ع', 'A'], me: ['عبدالله', 'Abdullah'], age: 24,
-      pick: ['عبدالله · قريب وصلته دعوة رسمية', 'Abdullah · relative who received an invitation'],
-      role: ['وصلتك دعوة لفحص مجاني', 'You received a free-test invitation'], partner: 'unknown', ped: 'relfam' }
+      pick: ['عبدالله · قريب فتح الرابط الخاص', 'Abdullah · relative who opened a private link'],
+      role: ['وصل عبر الرابط الخاص', 'Arrived through a private link'], partner: 'unknown', ped: 'relfam' }
   };
   var ORDER = ['single', 'couple', 'newborn', 'relative'];
-  var FAC = [['مركز صحي الصفا · جدة (افتراضي)', 'Al-Safa health centre · Jeddah (fictional)'], ['عيادة الفحص قبل الزواج · المستشفى العام (افتراضي)', 'Premarital clinic · General Hospital (fictional)'], ['عن بُعد · مستشفى صحة الافتراضي (محاكاة)', 'Remote · Seha Virtual Hospital (simulated)']];
+  /* the contracted healthcare provider that operates this portal for its own patients (fictional) */
+  var PROV = ['مستشفى المثال التخصصي (اسم توضيحي)', 'Mithal Specialist Hospital (illustrative name)'];
+  var PROV_S = ['مستشفى المثال', 'Mithal Hospital'];
+  var FAC = [['مختبر مستشفى المثال التخصصي (اسم توضيحي)', 'Mithal Specialist Hospital laboratory (illustrative name)'], ['عيادة الاستشارة الوراثية · مستشفى المثال التخصصي (اسم توضيحي)', 'Genetic counselling clinic · Mithal Specialist Hospital (illustrative name)'], ['عن بُعد · عيادة الاستشارة عن بُعد في مستشفى المثال (محاكاة)', 'Remote · Mithal Hospital tele-clinic (simulated)'], ['أي مختبر مرخّص تختاره', 'Any licensed laboratory you choose']];
+  /* which places each booking type offers: the relative's own test can be done at any licensed laboratory */
+  function facFor(t) { return t === 'confirm' ? [0, 3] : [0, 1, 2]; }
   var SLOTS = [['الثلاثاء 21 أكتوبر', 'Tue 21 Oct', '09:30'], ['الأربعاء 22 أكتوبر', 'Wed 22 Oct', '11:00'], ['الخميس 23 أكتوبر', 'Thu 23 Oct', '08:15'], ['الأحد 26 أكتوبر', 'Sun 26 Oct', '10:00'], ['الاثنين 27 أكتوبر', 'Mon 27 Oct', '13:30']];
   var ATYPES = {
     partner: { ic: 'sample', t: ['فحص ريم (تعداد دم + فصل الهيموغلوبين)', 'Reem’s test (CBC + haemoglobin HPLC)'], d: ['يحسم نتيجة الشريكة', 'Settles your partner’s status'] },
@@ -45,63 +52,23 @@
     lama: { ic: 'sample', t: ['فحص لما (عبر والديك)', 'Lama’s test (through your parents)'], d: ['يحجزه وليّ أمرها', 'Booked by her guardian'] },
     parents: { ic: 'sample', t: ['فحص الوالدين (هند وفيصل)', 'Parents’ test (Hind & Faisal)'], d: ['لمعرفة أيّكما يحمل الصفة', 'To learn which of you carries the trait'] },
     omar: { ic: 'sample', t: ['فحص عمر (4 سنوات)', 'Omar’s test (4 years)'], d: ['اختياري، يُناقش مع طبيب الأطفال', 'Optional, discussed with the paediatrician'] },
-    confirm: { ic: 'sample', t: ['فحص الدعوة المجاني (تعداد دم + فصل الهيموغلوبين)', 'Your free invitation test (CBC + haemoglobin HPLC)'], d: ['يستغرق دقائق، والنتيجة لك وحدك', 'Takes minutes; the result is yours alone'] }
+    confirm: { ic: 'sample', t: ['فحصك لمعرفة حمل الصفة (تعداد دم + فصل الهيموغلوبين)', 'Your carrier test (CBC + haemoglobin HPLC)'], d: ['في أي مختبر مرخّص تختاره، والنتيجة لك وحدك', 'At any licensed laboratory you choose; the result is yours alone'] }
   };
   /* premarital conditions: the partner is already tested in the same premarital request, so no separate booking or invitation */
   var APPT_FOR = { single: ['counsel'], couple: ['couple', 'counsel'], newborn: ['parents', 'counsel', 'omar'], relative: ['confirm', 'counsel'] };
 
-  /* pedigrees: x,y centre; st = car | aff | clear | unk; inv = can be invited */
-  var PED = {
-    fam0427: { w: 900, h: 430,
-      n: {
-        gf: { s: 'm', x: 470, y: 60, st: 'unk', nm: ['الجد', 'Grandfather'], sb: ['لأبيك', 'paternal'] },
-        gm: { s: 'f', x: 570, y: 60, st: 'unk', nm: ['الجدة', 'Grandmother'], sb: ['لأبيك', 'paternal'] },
-        fa: { s: 'm', x: 230, y: 190, st: 'car', nm: ['الأب', 'Father'], sb: ['حامل حتمًا', 'obligate carrier'] },
-        mo: { s: 'f', x: 350, y: 190, st: 'car', nm: ['الأم', 'Mother'], sb: ['حاملة حتمًا', 'obligate carrier'] },
-        un: { s: 'm', x: 690, y: 190, st: 'unk', nm: ['العم', 'Uncle'], sb: ['لم يُفحص', 'untested'], ch: ['احتمال 1 من 2', '1 in 2 chance'], inv: 1 },
-        au: { s: 'f', x: 810, y: 190, st: 'unk', nm: ['زوجة العم', 'Uncle’s wife'], sb: ['من خارج العائلة', 'not related'] },
-        br: { s: 'm', x: 110, y: 330, st: 'clear', nm: ['خالد', 'Khalid'], sb: ['فُحص · غير حامل', 'tested · not a carrier'] },
-        no: { s: 'f', x: 210, y: 330, st: 'aff', nm: ['نورة · 15', 'Noura · 15'], sb: ['مصابة', 'affected'] },
-        la: { s: 'f', x: 310, y: 330, st: 'unk', nm: ['لما · 6', 'Lama · 6'], sb: ['لم تُفحص', 'untested'], ch: ['احتمال 2 من 3', '2 in 3 chance'], inv: 1 },
-        yo: { s: 'm', x: 420, y: 330, st: 'car', pb: 1, nm: ['يوسف · 20', 'Yousef · 20'], sb: ['حامل للصفة', 'carrier'] },
-        re: { s: 'f', x: 530, y: 330, st: 'unk', nm: ['ريم', 'Reem'], sb: ['الخطيبة · لم تُعرف', 'fiancée · unknown'], inv: 1 },
-        co: { s: 'm', x: 750, y: 330, st: 'unk', nm: ['عبدالله · 24', 'Abdullah · 24'], sb: ['ابن العم · لم يُفحص', 'cousin · untested'], ch: ['احتمال 1 من 4', '1 in 4 chance'], inv: 1 }
-      },
-      cp: [['gf', 'gm'], ['fa', 'mo', 1], ['un', 'au'], ['yo', 're']],
-      sib: [{ p: ['gf', 'gm'], y: 125, c: ['fa', 'un'] }, { p: ['fa', 'mo'], y: 280, c: ['br', 'no', 'la', 'yo'] }, { p: ['un', 'au'], y: 280, c: ['co'] }],
-      inv: ['re', 'la', 'un', 'co'] },
-    fam0533: { w: 760, h: 330,
-      n: {
-        fs: { s: 'm', x: 320, y: 70, st: 'unk', nm: ['فيصل · 31', 'Faisal · 31'], sb: ['لم يُفحص بعد', 'not yet tested'] },
-        hi: { s: 'f', x: 460, y: 70, st: 'unk', nm: ['هند · 29', 'Hind · 29'], sb: ['لم تُفحص بعد', 'not yet tested'] },
-        om: { s: 'm', x: 320, y: 220, st: 'unk', nm: ['عمر · 4', 'Omar · 4'], sb: ['لم يُفحص', 'untested'], ch: ['يتضح بعد فحص الوالدين', 'clearer after your tests'] },
-        sa: { s: 'f', x: 460, y: 220, st: 'car', pb: 1, nm: ['سارة · 9 أيام', 'Sara · 9 days'], sb: ['حاملة للصفة', 'carrier (trait)'] },
-        fsib: { s: 'grp', x: 130, y: 70, st: 'unk', nm: ['إخوة فيصل', 'Faisal’s siblings'], sb: ['لم يُفحصوا', 'untested'], ch: ['1 من 2 إن كان فيصل حاملًا', '1 in 2 if Faisal carries it'], inv: 1 },
-        hsib: { s: 'grp', x: 650, y: 70, st: 'unk', nm: ['إخوة هند', 'Hind’s siblings'], sb: ['لم يُفحصوا', 'untested'], ch: ['1 من 2 إن كانت هند حاملة', '1 in 2 if Hind carries it'], inv: 1 }
-      },
-      cp: [['fs', 'hi']], sib: [{ p: ['fs', 'hi'], y: 160, c: ['om', 'sa'] }], inv: ['fsib', 'hsib'] },
-    relfam: { w: 760, h: 330,
-      n: {
-        rf: { s: 'm', x: 300, y: 70, st: 'unk', nm: ['الأب', 'Father'], sb: ['لم يُفحص', 'untested'] },
-        rm: { s: 'f', x: 460, y: 70, st: 'unk', nm: ['الأم', 'Mother'], sb: ['لم تُفحص', 'untested'], inv: 0 },
-        ab: { s: 'm', x: 300, y: 220, st: 'car', pb: 1, nm: ['عبدالله · 24', 'Abdullah · 24'], sb: ['حامل للصفة', 'carrier'] },
-        ma: { s: 'f', x: 460, y: 220, st: 'unk', nm: ['مها · 19', 'Maha · 19'], sb: ['الأخت · لم تُفحص', 'sister · untested'], ch: ['احتمال 1 من 2', '1 in 2 chance'], inv: 1 },
-        par: { s: 'grp', x: 620, y: 70, st: 'unk', nm: ['والداك', 'Your parents'], sb: ['لمعرفة من نقلها', 'to learn who passed it on'], inv: 1, hide: 1 }
-      },
-      cp: [['rf', 'rm']], sib: [{ p: ['rf', 'rm'], y: 160, c: ['ab', 'ma'] }], inv: ['ma', 'par'] }
-  };
   /* patient-facing family view: roles only. Relatives' names, ages and results are never shown here;
-     the full pedigree lives in the clinician and authority views. */
+     clinicians see the family as a roles-only tree too (spec §4.8). */
   var FAMV = {
     fam0427: { me: ['أنت', 'You'],
       top: [['الأب', 'Father', 1], ['الأم', 'Mother', 1]],
       mid: [['الإخوة والأخوات', 'Brothers and sisters', 1]],
       partner: ['خطيبتك', 'Your fiancée'],
-      low: [['الأعمام والعمات وأبناؤهم', 'Paternal aunts, uncles and cousins', 1], ['الأخوال والخالات وأبناؤهم', 'Maternal aunts, uncles and cousins', 1]],
+      low: [['الأعمام والعمات', 'Paternal aunts and uncles', 1], ['الأخوال والخالات', 'Maternal aunts and uncles', 1]],
       groups: [
-        ['family', 'والداك', 'Your parents', 'ورثتَ الصفة من أحدهما على الأقل.', 'You inherited the trait from at least one of them.'],
-        ['users', 'إخوتك وأخواتك', 'Your brothers and sisters', 'قد يحمل بعضهم الصفة. ومن كان دون 18 عامًا تصل دعوته إلى وليّ أمره.', 'Some of them may carry the trait. For anyone under 18, the invitation goes to their guardian.'],
-        ['layers', 'العائلة الممتدة', 'Your wider family', 'الأعمام والعمات والأخوال والخالات وأبناؤهم: قد يحمل بعضهم الصفة أيضًا.', 'Aunts, uncles and cousins on both sides may also carry the trait.']] },
+        ['family', 'والداك', 'Your parents', 'ورثتَ الصفة من أحدهما على الأقل.', 'You inherited the trait from at least one of them.', null, 'par'],
+        ['users', 'إخوتك وأخواتك', 'Your brothers and sisters', 'قد يحمل بعضهم الصفة. ومن كان منهم دون 18 عامًا فالقرار في فحصه لوالديه.', 'Some of them may carry the trait. For anyone under 18, testing is their parents’ decision.', null, 'sib'],
+        ['layers', 'العائلة الممتدة', 'Your wider family', 'الأعمام والعمات والأخوال والخالات: قد يحمل بعضهم الصفة أيضًا. أما أبناؤهم، أبناء عمومتك وخؤولتك، فخطوة لاحقة: لا تُقدَّم لهم رسالة التوعية إلا بعد أن يتبيّن أن والدهم أو والدتهم (عمّك أو عمّتك أو خالك أو خالتك) يحمل الصفة.', 'Aunts and uncles on both sides may also carry the trait. Their children, your cousins, are a later step: they are offered the awareness message only after their own parent (your aunt or uncle) is found to carry the trait.', null, 'wide']] },
     fam0533: { me: ['أنتما', 'You (both parents)'],
       top: [],
       mid: [['سارة', 'Sara', 0, 'car'], ['أبناؤكما الآخرون', 'Your other children', 1]],
@@ -110,42 +77,37 @@
       groups: [
         ['family', 'أنتما', 'The two of you', 'أحدكما على الأقل يحمل الصفة. فحصكما هو الخطوة الأولى.', 'At least one of you carries the trait. Testing both of you is the first step.', 'book'],
         ['users', 'أبناؤكما الآخرون', 'Your other children', 'قد يحملون الصفة. فحصهم قرار يعود إليكما.', 'They may carry the trait. Testing them is your decision.', 'none'],
-        ['layers', 'إخوتكما وأخواتكما', 'Your brothers and sisters', 'من جهة الأب ومن جهة الأم: قد يحمل بعضهم الصفة.', 'On both sides of the family, some may carry the trait.']] },
+        ['layers', 'إخوتكما وأخواتكما', 'Your brothers and sisters', 'من جهة الأب ومن جهة الأم: قد يحمل بعضهم الصفة.', 'On both sides of the family, some may carry the trait.', null, 'wide']] },
     relfam: { me: ['أنت', 'You'],
       top: [['الأب', 'Father', 1], ['الأم', 'Mother', 1]],
       mid: [['الإخوة والأخوات', 'Brothers and sisters', 1]],
       partner: null,
       low: [['العائلة الممتدة', 'Wider family', 1]],
       groups: [
-        ['family', 'والداك', 'Your parents', 'ورثتَ الصفة من أحدهما. فحصهما يوضّح من أي جهة جاءت.', 'You inherited the trait from one of them. Testing them shows which side it came from.'],
-        ['users', 'إخوتك وأخواتك', 'Your brothers and sisters', 'قد يحمل بعضهم الصفة.', 'Some of them may carry the trait.'],
-        ['layers', 'العائلة الممتدة', 'Your wider family', 'من جهة الصفة: قد يحمل بعضهم الصفة أيضًا.', 'On the side the trait came from, some may carry it too.']] }
-  };
-  var REL_INFO = {
-    re: { rel: ['خطيبتك', 'Your fiancée'], to: ['ريم', 'Reem'] },
-    la: { rel: ['أختك (6 سنوات) · عبر والديك', 'Your sister (6) · through your parents'], to: ['وليّ أمر لما', 'Lama’s guardian'] },
-    un: { rel: ['عمّك', 'Your uncle'], to: ['العم', 'Uncle'] },
-    co: { rel: ['ابن عمّك', 'Your cousin'], to: ['عبدالله', 'Abdullah'] },
-    fsib: { rel: ['إخوة فيصل وأخواته', 'Faisal’s brothers and sisters'], to: ['إخوة فيصل', 'Faisal’s siblings'] },
-    hsib: { rel: ['إخوة هند وأخواتها', 'Hind’s brothers and sisters'], to: ['إخوة هند', 'Hind’s siblings'] },
-    ma: { rel: ['أختك', 'Your sister'], to: ['مها', 'Maha'] },
-    par: { rel: ['والداك', 'Your parents'], to: ['الوالدان', 'Your parents'] }
+        ['family', 'والداك', 'Your parents', 'ورثتَ الصفة من أحدهما. فحصهما يوضّح من أي جهة جاءت.', 'You inherited the trait from one of them. Testing them shows which side it came from.', null, 'par'],
+        ['users', 'إخوتك وأخواتك', 'Your brothers and sisters', 'قد يحمل بعضهم الصفة.', 'Some of them may carry the trait.', null, 'sib'],
+        ['layers', 'العائلة الممتدة', 'Your wider family', 'من جهة الصفة: قد يحمل بعضهم الصفة أيضًا. أما أبناء عمومتك وخؤولتك فخطوة لاحقة: لا تُقدَّم لهم رسالة التوعية إلا بعد أن يتبيّن أن والدهم أو والدتهم (عمّك أو عمّتك أو خالك أو خالتك) يحمل الصفة.', 'On the side the trait came from, some may carry it too. Your cousins are a later step: they are offered the awareness message only after their own parent (your aunt or uncle) is found to carry the trait.', null, 'wide']] }
   };
 
   /* ---------------- state ---------------- */
   function freshPersona(p) {
     return { resultSeen: false, sess: { step: 0, partner: P[p].partner, done: false, informed: null, q: null },
       choices: {}, drafts: {}, sel: null, appts: p === 'couple' ? [{ t: 'couple', f: 0, s: 2, rem: true }] : [],
-      book: { t: null, f: 0, s: null }, cons: { share: true, stats: true, remind: true, contact: true }, confirm: null, reqs: {},
-      chat: null, chatDraft: '', stage: 0 };
+      book: { t: null, f: 0, s: null }, cons: { share: true, stats: true, remind: true, contact: true, family: false }, confirm: null, reqs: {},
+      chat: null, chatDraft: '', stage: 0, shared: {}, regShown: false, selfReg: false };
   }
   var st;
+  /* Nafath sign-in on the sign-in page (Mo, 27 Nov: hidden for now, may come back).
+     false = the page shows only the file number + one-time code sign-in; true = Nafath first, file number as the fallback.
+     All Nafath sign-in code below is kept; flipping this one value brings it back (the guided tour follows it). */
+  var NAFATH_SIGNIN = false;
   function reset() { st = { signed: false, nafath: 0, persona: 'single', view: 'home', sheet: null, sheetTab: 'chat', ps: {} }; }
   reset();
   function ps() { if (!st.ps[st.persona]) st.ps[st.persona] = freshPersona(st.persona); return st.ps[st.persona]; }
   function per() { return P[st.persona]; }
   function cond() { return COND[per().cond]; }
   function T(a) { return L(a[0], a[1]); }
+  function AL(a, e) { return S.lang() === 'ar' ? a : e; } /* attribute text (aria-label) in the current language */
   function isRel() { return st.persona === 'relative'; }
   function hasResult() { return !isRel() || ps().stage >= 2; }
 
@@ -174,8 +136,9 @@
   }
   function sideNav() {
     var p = per();
-    return '<aside class="p-side"><div class="p-who"><span class="hex">' + T(p.init) + '</span><div><div class="nm">' + T(p.me) + '</div><div class="rl">' + T(p.role) + '</div></div></div>' +
-      '<nav class="p-nav" aria-label="Portal">' + NAV.map(function (n) {
+    return '<aside class="p-side"><div class="p-who"><span class="hex">' + T(p.init) + '</span><div><div class="nm">' + T(p.me) + '</div><div class="rl">' + T(isRel() && ps().selfReg ? ['سجّلت بنفسك · ملفك خاص بك', 'Registered yourself · your own file'] : p.role) + '</div></div></div>' +
+      '<p class="p-prov" id="p-prov">' + icon('lock') + '<span>' + (isRel() ? L('ملفك في سمات خاص بك، ولا يرتبط بملف أحد إلا بموافقتكما معًا.', 'Your SIMAT file is your own, linked to no one else’s unless you both agree.') : L('حسابك لدى ', 'Your account at ') + '<b>' + T(PROV) + '</b>') + '</span></p>' +
+      '<nav class="p-nav" aria-label="' + AL('أقسام البوابة', 'Portal') + '">' + NAV.map(function (n) {
         return '<button type="button" data-a="go" data-v="' + n[0] + '"' + (st.view === n[0] ? ' aria-current="page"' : '') + '>' + icon(n[1]) + L(n[2], n[3]) + (dotFor(n[0]) ? '<span class="dot" aria-hidden="true"></span>' : '') + '</button>';
       }).join('') + '</nav>' +
       '<div class="p-side-help"><p>' + L('لديك سؤال؟ مستشار وراثي بشري متاح في كل خطوة.', 'A question? A human genetic counsellor is available at every step.') + '</p>' +
@@ -192,7 +155,7 @@
   function tabbar() {
     var items = [['home', 'home', 'الرئيسية', 'Home'], ['result', 'report', 'نتيجتي', 'Result'], ['session', 'chat', 'الاستشارة', 'Session'], ['family', 'family', 'أسرتي', 'Family'], ['more', 'dots', 'المزيد', 'More']];
     var moreViews = { appts: 1, docs: 1, privacy: 1, more: 1 };
-    return '<nav class="tabbar" aria-label="Portal">' + items.map(function (n) {
+    return '<nav class="tabbar" aria-label="' + AL('أقسام البوابة', 'Portal') + '">' + items.map(function (n) {
       var cur = n[0] === 'more' ? moreViews[st.view] : st.view === n[0];
       return '<button type="button" data-a="go" data-v="' + n[0] + '"' + (cur ? ' aria-current="page"' : '') + '>' + icon(n[1]) + L(n[2], n[3]) + '</button>';
     }).join('') + '</nav>' +
@@ -208,11 +171,19 @@
     var pers = ORDER.map(function (k) {
       return '<button type="button" data-a="pickp" data-v="' + k + '" aria-pressed="' + (st.persona === k) + '"><b>' + T(P[k].me) + '</b><small>' + T(P[k].role) + '</small></button>';
     }).join('');
-    var form;
-    if (st.nafath === 0) {
+    var form, step = NAFATH_SIGNIN ? st.nafath : 2;
+    if (step === 0) {
       form = '<div class="field"><label for="nid">' + L('رقم الهوية الوطنية / الإقامة', 'National ID / Iqama number') + '</label>' +
         '<input class="input ltr" id="nid" inputmode="numeric" autocomplete="off" data-ph-ar="1xxxxxxxxx (للعرض فقط)" data-ph-en="1xxxxxxxxx (demo only)"></div>' +
-        '<button type="button" class="btn btn-primary" data-a="nafath">' + icon('lock') + L('الدخول عبر نفاذ (محاكاة)', 'Sign in with Nafath (simulated)') + '</button>';
+        '<button type="button" class="btn btn-primary" data-a="nafath">' + icon('lock') + L('الدخول عبر نفاذ (محاكاة)', 'Sign in with Nafath (simulated)') + '</button>' +
+        '<button type="button" class="btn btn-link" id="otp-alt" data-a="otpalt">' + L('أو ادخل برقم ملفك الطبي ورمز لمرة واحدة (محاكاة)', 'Or use your patient file number and a one-time code (simulated)') + '</button>';
+    } else if (step === 2) {
+      form = '<div class="field"><label for="mrn">' + L('رقم الملف الطبي', 'Patient file number') + '</label>' +
+        '<input class="input ltr" id="mrn" inputmode="numeric" autocomplete="off" data-ph-ar="رقم الملف (للعرض فقط)" data-ph-en="File number (demo only)"></div>' +
+        '<div class="field"><label for="otp">' + L('الرمز المرسل إلى جوالك المسجّل لدى المنشأة', 'Code sent to the mobile registered with the provider') + '</label>' +
+        '<input class="input ltr" id="otp" inputmode="numeric" autocomplete="one-time-code" data-ph-ar="6 أرقام (محاكاة)" data-ph-en="6 digits (simulated)"></div>' +
+        '<button type="button" class="btn btn-primary" data-a="approve">' + icon('check') + L('دخول (محاكاة)', 'Sign in (simulated)') + '</button>' +
+        (NAFATH_SIGNIN ? '<button type="button" class="btn btn-link" data-a="nafathback">' + L('رجوع', 'Back') + '</button>' : '');
     } else {
       form = '<div class="nafath"><span class="hex">47</span><div><b>' + L('افتح تطبيق نفاذ واختر الرقم 47', 'Open the Nafath app and choose 47') + '</b><p class="t-small muted">' + L('هذه خطوة محاكاة، لا اتصال بنفاذ.', 'This step is simulated; there is no connection to Nafath.') + '</p></div></div>' +
         '<button type="button" class="btn btn-primary" data-a="approve">' + icon('check') + L('تمت الموافقة (محاكاة)', 'Approved (simulated)') + '</button>' +
@@ -221,25 +192,28 @@
     return '<main id="main" class="signin"><div class="card2">' +
       '<div class="art"><img src="assets/img/hero-cluster-light.webp" alt="" class="float slow"><p class="cap">' + L('نتيجتك، بلغتك، وقرارك لك.', 'Your result, in your language. Your decision stays yours.') + '</p></div>' +
       '<div class="form"><img class="logo" src="assets/logo/simat-ar-light.svg" alt="سمات" width="140" height="79" data-l lang="ar"><img class="logo" src="assets/logo/simat-lockup-horizontal-light.svg" alt="SIMAT" width="220" height="63" data-l lang="en" style="width:220px">' +
-      '<div class="stack-sm"><h1 class="t-h2">' + L('الدخول إلى بوابة المستفيد', 'Sign in to My SIMAT') + '</h1><p class="muted">' + L('اختر الشخصية التي تريد استعراض المنصة بها، ثم ادخل.', 'Choose whose experience to explore, then sign in.') + '</p></div>' +
-      '<div class="personas" role="group" aria-label="Persona">' + pers + '</div>' + form + '</div></div></main>';
+      '<div class="stack-sm"><h1 class="t-h2">' + L('الدخول إلى بوابة المستفيد', 'Sign in to My SIMAT') + '</h1><p class="t-small" id="signin-prov">' + L('حسابك لدى منشأتك الصحية: ', 'Your account at your healthcare provider: ') + '<b>' + T(PROV) + '</b></p><p class="muted">' + L('اختر الشخصية التي تريد استعراض المنصة بها، ثم ادخل.', 'Choose whose experience to explore, then sign in.') + '</p></div>' +
+      '<div class="personas" role="group" aria-label="' + AL('الشخصية', 'Persona') + '">' + pers + '</div>' + form + '</div></div></main>';
   }
 
   /* ---------------- views ---------------- */
   function resultCard() {
     var p = st.persona, c = cond();
     if (isRel() && ps().stage < 2) {
-      return '<div class="res-card" data-theme="dark"><span class="lbl">' + icon('letter').replace('<svg', '<svg style="width:16px;height:16px"') + L('دعوة رسمية · الجهة الصحية في منطقتك (محاكاة)', 'Official invitation · your regional health authority (simulated)') + '</span>' +
-        '<div class="verdict">' + L('دعوة لفحص دم <em>مجاني</em>', 'An invitation for a <em>free</em> blood test') + '</div>' +
-        '<p>' + L('تبيّن أن صفة وراثية في الدم موجودة في عائلتك الممتدة. الدعوة لا تذكر اسم أحد، ونتيجتك ستكون لك وحدك.', 'A blood trait that runs in families has been found in your extended family. The invitation names no one, and your result will be yours alone.') + '</p>' +
-        '<div class="row">' + (ps().stage === 0 ? '<button type="button" class="btn btn-primary" data-a="go" data-v="appts">' + icon('calendar') + L('احجز فحصك', 'Book your test') + '</button>' :
+      var reg = ps().selfReg;
+      return '<div class="res-card" data-theme="dark"><span class="lbl">' + icon('letter').replace('<svg', '<svg style="width:16px;height:16px"') + L('رابطك الخاص', 'Your private link') + ' · <span class="mono">' + linkRef('relin') + '</span></span>' +
+        '<div class="verdict">' + (reg ? L('وافقت بنفسك، و<em>ملفك خاص بك</em>', 'You consented yourself, and <em>your file is your own</em>') : L('وصلتك من سمات <em>رسالة توعية</em> بالفحص', 'SIMAT sent you a screening <em>awareness message</em>')) + '</div>' +
+        '<p>' + (reg ? L('الفحص المقترح لك: ' + RELTEST[per().cond][0] + '. يمكنك حجزه في أي مختبر مرخّص تختاره، ونتيجتك ستكون لك وحدك.', 'The test suggested for you: ' + RELTEST[per().cond][1] + '. You can book it at any licensed laboratory you choose. Your result will be yours alone.')
+          : L('فحص بسيط يبيّن إن كنت تحمل صفة وراثية شائعة في المملكة. الرسالة لا تذكر اسم أحد ولا أي حالة أو نتيجة، ووصلتك لأن أحد أفراد العائلة وافق على إرسالها. يحق لك ألا تعرف: إن لم تقبل، لا يُسجَّل عنك شيء.', 'A simple test can show whether you carry a common inherited trait. The message names no one and states no condition or result; it reached you because a family member agreed to it being sent. You have the right not to know: if you do not accept, nothing about you is recorded.')) + '</p>' +
+        (reg ? '' : '<p class="t-small" id="selfreg-terms">' + L('بالتسجيل توافق على فتح ملفك الخاص في سمات لحفظ فحصك ونتيجتك. لا يرتبط ملفك بملف أي قريب إلا إذا وافقتما كلاكما عبر رمز الأسرة، ولا يرى أحدكما نتيجة الآخر. يمكنك سحب موافقتك في أي وقت.', 'By registering you agree to open your own SIMAT file to hold your test and result. Your file is linked to a relative’s only if you both agree through a family code, and neither of you sees the other’s result. You can withdraw your consent at any time.') + '</p>') +
+        '<div class="row">' + (!reg ? '<button type="button" class="btn btn-primary" id="selfreg-btn" data-a="selfreg">' + icon('check') + L('أقبل وأوافق بنفسي (محاكاة)', 'I accept and consent myself (simulated)') + '</button>' : ps().stage === 0 ? '<button type="button" class="btn btn-primary" data-a="go" data-v="appts">' + icon('calendar') + L('احجز فحصك', 'Book your test') + '</button>' :
           '<span class="tag">' + icon('clock').replace('<svg', '<svg style="width:14px;height:14px"') + L('الفحص محجوز', 'Test booked') + '</span><button type="button" class="btn" data-a="advance">' + icon('fastfwd') + L('تقديم الوقت 18 يومًا (للعرض)', 'Advance 18 days (demo)') + '</button>') +
-        '<button type="button" class="btn" data-a="go" data-v="docs">' + L('اقرأ الدعوة', 'Read the invitation') + '</button></div></div>';
+        '<button type="button" class="btn" data-a="go" data-v="docs">' + L('اقرأ رسالة التوعية', 'Read the awareness message') + '</button></div></div>';
     }
     var verdict = p === 'couple' ? L('كلاكما <em>حامل</em> ل' + c.trait[0], 'You both <em>carry</em> the ' + c.trait[1].replace(' trait', '') + ' trait')
       : p === 'newborn' ? L('سارة <em>حاملة</em> ل' + c.trait[0], 'Sara <em>carries</em> the ' + c.trait[1].toLowerCase())
       : L('أنت <em>حامل</em> ل' + c.trait[0], 'You <em>carry</em> the ' + c.trait[1]);
-    var src = p === 'newborn' ? L('فحص حديثي الولادة · 10 أكتوبر 2026', 'Newborn screening · 10 Oct 2026') : isRel() ? L('فحص الدعوة · 8 نوفمبر 2026', 'Invitation test · 8 Nov 2026') : L('الفحص قبل الزواج · 12 أكتوبر 2026', 'Premarital screening · 12 Oct 2026');
+    var src = p === 'newborn' ? L('فحص حديثي الولادة في ' + PROV_S[0] + ' · 10 أكتوبر 2026', 'Newborn screening at ' + PROV_S[1] + ' · 10 Oct 2026') : isRel() ? L('فحص حمل الصفة · 8 نوفمبر 2026', 'Carrier test · 8 Nov 2026') : L('الفحص قبل الزواج في ' + PROV_S[0] + ' · 12 أكتوبر 2026', 'Premarital screening at ' + PROV_S[1] + ' · 12 Oct 2026');
     return '<div class="res-card" data-theme="dark"><span class="lbl">' + src + ' · <span class="tag">' + L('ليست مرضًا', 'Not a disease') + '</span></span>' +
       '<div class="verdict">' + verdict + '</div>' +
       '<p>' + (p === 'newborn' ? L('سارة سليمة. ورثت نسخة واحدة متغيّرة من أحدكما على الأقل، وهذا يفتح سؤالًا مهمًا لكما ولعائلتيكما.', 'Sara is healthy. She inherited one changed copy from at least one of you, which raises an important question for you and your families.')
@@ -252,15 +226,15 @@
     var booked = function (t) { return s.appts.some(function (a) { return a.t === t; }); };
     var items;
     if (p === 'relative') items = [
-      [true, 'وصلتك الدعوة', 'Invitation received'], [s.stage >= 1, 'احجز الفحص المجاني', 'Book the free test'], [s.stage >= 2, 'استلم نتيجتك الخاصة', 'Receive your private result'],
-      [s.sess.done, 'جلسة الاستشارة', 'Counselling session'], [anyChoice, 'اعرف من يُدعى من أسرتك', 'See who in your family is invited']];
+      [true, 'فتحت الرابط الخاص', 'Opened the private link'], [s.selfReg, 'سجّل بنفسك بموافقتك', 'Register yourself, with your consent'], [s.stage >= 1, 'احجز فحصك في مختبر مرخّص', 'Book your test at a licensed laboratory'], [s.stage >= 2, 'استلم نتيجتك الخاصة', 'Receive your private result'],
+      [s.sess.done, 'جلسة الاستشارة', 'Counselling session'], [anyChoice, 'رسالة التوعية لأقاربك (اختياري)', 'An awareness message for your relatives (optional)']];
     else if (p === 'newborn') items = [
       [true, 'وصلت نتيجة سارة', 'Sara’s result received'], [s.resultSeen, 'افهم النتيجة', 'Understand the result'], [s.sess.done, 'جلسة الاستشارة', 'Counselling session'],
-      [booked('parents'), 'فحص الوالدين', 'Test both parents'], [anyChoice, 'اعرفا من يُدعى من العائلتين', 'See who in both families is invited']];
+      [booked('parents'), 'فحص الوالدين', 'Test both parents'], [anyChoice, 'رسالة التوعية للعائلتين (اختياري)', 'An awareness message for both families (optional)']];
     else items = [
       [true, 'وصلت النتيجة', 'Result received'], [s.resultSeen, 'افهم نتيجتك', 'Understand your result'], [s.sess.done, 'جلسة الاستشارة', 'Counselling session'],
       [p === 'couple' || s.sess.partner !== 'unknown', p === 'couple' ? 'نتيجتا الطرفين معروفتان' : 'نتيجة ريم (ضمن فحص ما قبل الزواج)', p === 'couple' ? 'Both results known' : 'Reem’s result (from the premarital screening)'],
-      [anyChoice, 'اعرف من يُدعى من أسرتك', 'See who in your family is invited'], [s.appts.length > 0, 'موعد متابعة', 'A follow-up appointment']];
+      [anyChoice, 'رسالة التوعية لأقاربك (اختياري)', 'An awareness message for your relatives (optional)'], [s.appts.length > 0, 'موعد متابعة', 'A follow-up appointment']];
     var done = items.filter(function (i) { return i[0]; }).length;
     return '<section class="panel"><h2>' + icon('flow') + L('خطواتك التالية', 'Your next steps') + '<span class="chip ok" style="margin-inline-start:auto">' + done + ' / ' + items.length + '</span></h2><ol class="steps">' +
       items.map(function (i, k) { return '<li class="' + (i[0] ? 'done' : '') + '"><span class="mk">' + (i[0] ? icon('check') : (k + 1)) + '</span><span class="tx"><b>' + L(i[1], i[2]) + '</b></span>' + (i[0] ? '<span class="chip ok">' + L('تم', 'Done') + '</span>' : '') + '</li>'; }).join('') + '</ol></section>';
@@ -268,8 +242,9 @@
   function famSummary() {
     var s = ps();
     if (isRel() && s.stage < 2) return '<section class="panel"><h2>' + icon('family') + L('أسرتي', 'My family') + '</h2><p class="empty">' + L('تظهر هنا بعد نتيجتك.', 'This appears after your result.') + '</p></section>';
-    return '<section class="panel"><h2>' + icon('family') + L('أسرتي', 'My family') + '</h2><p class="sub">' + L('أقاربك المعنيّون تصلهم دعوة رسمية لفحص مجاني، لا تذكر اسمك ولا أنك أجريت فحصًا.', 'Relatives who are concerned receive an official invitation for a free test that never mentions you or that you were tested.') + '</p>' +
-      '<div class="row"><button type="button" class="btn btn-sm" data-a="go" data-v="family">' + L('اعرف من يُدعى', 'See who is invited') + icon('arrow', 'flip-rtl') + '</button></div></section>';
+    return '<section class="panel"><h2>' + icon('family') + L('أسرتي', 'My family') + '</h2><p class="sub">' + L('بموافقتك المكتوبة تُعدّ سمات رسالة التوعية والرابط الخاص لكل دور من أقاربك المعنيّين. الرسالة لا تحمل اسمًا ولا نتيجة، وأنت من يقرّر إرسالها.', 'With your written consent, SIMAT prepares an awareness message and a private link for each concerned role in your family. The letter contains no name and no result; you decide whether to send it.') + '</p>' +
+      famStatus(true) +
+      '<div class="row"><button type="button" class="btn btn-sm" data-a="go" data-v="family">' + L('رسالة التوعية', 'Awareness message') + icon('arrow', 'flip-rtl') + '</button></div></section>';
   }
   function apptList(compact) {
     var s = ps();
@@ -277,20 +252,20 @@
     return s.appts.map(function (a, i) {
       var t = ATYPES[a.t], sl = SLOTS[a.s];
       return '<div class="lrow"><span class="ic2">' + icon(t.ic) + '</span><span class="tx"><b>' + T(t.t) + '</b><small>' + L(sl[0], sl[1]) + ' · <span class="ltr">' + sl[2] + '</span> · ' + T(FAC[a.f]) + '</small></span>' +
-        (compact ? '<span class="chip ok">' + L('محجوز', 'Booked') + '</span>' : '<span class="row" style="gap:8px"><span class="t-cap">' + L('تذكير', 'Reminder') + '</span><button type="button" class="toggle" role="switch" aria-checked="' + a.rem + '" data-a="rem" data-v="' + i + '" data-aria-ar="تذكير" data-aria-en="Reminder" aria-label="Reminder"></button><button type="button" class="btn btn-sm btn-link" data-a="cancel" data-v="' + i + '">' + L('إلغاء', 'Cancel') + '</button></span>') + '</div>';
+        (compact ? '<span class="chip ok">' + L('محجوز', 'Booked') + '</span>' : '<span class="row" style="gap:8px"><span class="t-cap">' + L('تذكير', 'Reminder') + '</span><button type="button" class="toggle" role="switch" aria-checked="' + a.rem + '" data-a="rem" data-v="' + i + '" data-aria-ar="تذكير" data-aria-en="Reminder" aria-label="' + AL('تذكير', 'Reminder') + '"></button><button type="button" class="btn btn-sm btn-link" data-a="cancel" data-v="' + i + '">' + L('إلغاء', 'Cancel') + '</button></span>') + '</div>';
     }).join('');
   }
   function notes() {
     var p = st.persona, n;
-    if (p === 'relative') n = [['letter', 'وصلتك دعوة رسمية لفحص مجاني', 'You received an official free-test invitation', 'قبل 3 أيام', '3 days ago']];
+    if (p === 'relative') n = [['letter', 'فتحت الرابط الخاص', 'You opened a private link', 'قبل 3 أيام', '3 days ago']].concat(ps().selfReg ? [['user', 'فُتح ملفك الخاص بموافقتك', 'Your own file was opened with your consent', 'اليوم', 'today']] : []);
     else if (p === 'newborn') n = [['report', 'نتيجة فحص حديثي الولادة لسارة جاهزة', 'Sara’s newborn screening result is ready', 'قبل يومين', '2 days ago'], ['chat', 'جلسة الاستشارة متاحة لكما بالعربية', 'Your counselling session is available in Arabic', 'قبل يومين', '2 days ago']];
-    else n = [['report', 'نتيجة الفحص قبل الزواج جاهزة', 'Your premarital screening result is ready', 'قبل 7 أيام', '7 days ago'],
+    else n = [['report', 'نتيجة الفحص قبل الزواج جاهزة من مختبر ' + PROV_S[0], 'Your premarital screening result is ready from the ' + PROV_S[1] + ' laboratory', 'قبل 7 أيام', '7 days ago'],
       p === 'couple' ? ['users', 'نتيجة ريم جاهزة وشاركتها معك', 'Reem’s result is ready and she shared it with you', 'قبل 5 أيام', '5 days ago'] : ['clock', 'نتيجة ريم قيد المعالجة', 'Reem’s result is in progress', 'اليوم', 'today']];
     return n.map(function (x) { return '<div class="lrow"><span class="ic2">' + icon(x[0]) + '</span><span class="tx"><b>' + L(x[1], x[2]) + '</b><small>' + L(x[3], x[4]) + '</small></span></div>'; }).join('');
   }
   function vHome() {
     var greet = L('أهلًا ' + per().me[0], 'Welcome, ' + per().me[1]);
-    return '<div class="p-h"><span class="cond">' + L('الحالة:', 'Condition:') + ' <b>' + T(cond().name) + '</b> · <span class="mono">' + per().code + '</span></span><h1>' + greet + '</h1></div>' +
+    return '<div class="p-h"><span class="cond">' + L('الحالة:', 'Condition:') + ' <b>' + T(cond().name) + '</b> · <span class="mono">' + per().code + '</span></span><h1>' + greet + '</h1>' + (isRel() ? '' : '<p class="t-small" id="home-prov">' + L('بوابتك لدى ', 'Your portal at ') + '<b>' + T(PROV) + '</b>' + L('، ونتائجك تصل من مختبرها للفحوص التي أُجريت فيه.', '. Results come from its laboratory, for tests done there.') + '</p>') + '</div>' +
       resultCard() + '<div class="p-grid">' + checklist() + '<div class="stack" style="gap:20px">' + famSummary() +
       '<section class="panel"><h2>' + icon('calendar') + L('مواعيدي', 'My appointments') + '</h2>' + apptList(true) + '<div class="row"><button type="button" class="btn btn-sm" data-a="go" data-v="appts">' + L('احجز موعدًا', 'Book an appointment') + '</button></div></section></div>' +
       '<section class="panel span-2"><h2>' + icon('bell') + L('الإشعارات', 'Notifications') + '</h2>' + notes() + '</section></div>';
@@ -304,7 +279,7 @@
     return [['Hb', '11.8 g/dL', '13.5–17.5', 'L'], ['RBC', '6.00 ×10¹²/L', '4.5–5.9', 'H'], ['MCV', '64.2 fL', '80–100', 'L'], ['MCH', '19.8 pg', '27–32', 'L'], ['Ferritin', '88 ng/mL', '30–400', ''], ['HbA2', '5.2 %', '2.0–3.5', 'H'], ['HbF', '1.4 %', '< 2.0', ''], ['HbS', '0 %', '0', '']];
   }
   function vResult() {
-    if (!hasResult()) return head('نتيجتي', 'My result', 'لا توجد نتيجة بعد. احجز فحص الدعوة المجاني، وستظهر نتيجتك هنا لك وحدك.', 'No result yet. Book your free invitation test and your result will appear here, for you alone.') +
+    if (!hasResult()) return head('نتيجتي', 'My result', 'لا توجد نتيجة بعد. سجّل بنفسك واحجز فحصك في مختبر مرخّص، وستظهر نتيجتك هنا لك وحدك.', 'No result yet. Register yourself and book your test at a licensed laboratory; your result will appear here, for you alone.') +
       '<section class="panel"><div class="row"><button type="button" class="btn btn-primary" data-a="go" data-v="appts">' + icon('calendar') + L('احجز فحصك', 'Book your test') + '</button>' + (ps().stage === 1 ? '<button type="button" class="btn" data-a="advance">' + icon('fastfwd') + L('تقديم الوقت 18 يومًا (للعرض)', 'Advance 18 days (demo)') + '</button>' : '') + '</div></section>';
     var c = cond(), nb = st.persona === 'newborn';
     /* plain language first: one-line summary, then short, single-idea lines; gene names stay in the lab details */
@@ -319,13 +294,14 @@
     var rows = labRows().map(function (r) { return '<tr><td>' + r[0] + '</td><td class="mono' + (r[3] ? ' flag' : '') + '">' + r[1] + (r[3] ? ' (' + r[3] + ')' : '') + '</td><td class="mono">' + r[2] + '</td></tr>'; }).join('');
     return head('نتيجتي', 'My result', nb ? 'نتيجة فحص حديثي الولادة لسارة، مشروحة بلغة بسيطة.' : 'نتيجتك مشروحة بلغة بسيطة، والتفاصيل المخبرية متاحة إن أردتها.', nb ? 'Sara’s newborn screening result, explained in plain language.' : 'Your result in plain language, with the lab details if you want them.') +
       '<section class="panel"><dl class="kv"><dt>' + L('الحالة', 'Condition') + '</dt><dd>' + T(c.name) + '</dd><dt>' + L('النتيجة', 'Result') + '</dt><dd>' + L('حامل ل' + c.trait[0], c.trait[1] + ' (carrier)') + '</dd>' +
-      '<dt>' + L('المصدر', 'Source') + '</dt><dd>' + (nb ? L('برنامج فحص حديثي الولادة', 'Newborn Screening Program') : isRel() ? L('فحص الدعوة', 'Invitation test') : L('برنامج الزواج الصحي', 'Healthy Marriage Program')) + '</dd>' +
+      '<dt>' + L('المصدر', 'Source') + '</dt><dd>' + (nb ? L('فحص حديثي الولادة لسارة، المولودة في ' + PROV_S[0], 'Newborn screening of Sara, born at ' + PROV_S[1]) : isRel() ? L('فحص حمل الصفة الذي طلبته بنفسك', 'The carrier test you requested yourself') : L('الفحص قبل الزواج (برنامج الزواج الصحي) المُجرى في ' + PROV_S[0], 'Premarital screening (Healthy Marriage Program) done at ' + PROV_S[1])) + '</dd>' +
+      (isRel() ? '' : '<dt>' + L('المختبر', 'Laboratory') + '</dt><dd>' + T(FAC[0]) + '</dd>') +
       '<dt>' + L('الدليل السريري', 'Clinical rulebook') + '</dt><dd class="mono">' + c.rulebook + '</dd></dl>' +
       '<p class="mean-sum">' + L(sum[0], sum[1]) + '</p>' +
       '<div class="mean"><div><h3>' + icon('check') + L('ما يعنيه هذا', 'What this means') + '</h3><ul class="bp">' + means.map(function (m) { return '<li>' + L(m[0], m[1]) + '</li>'; }).join('') + '</ul></div>' +
       '<div><h3>' + icon('x') + L('ما لا يعنيه', 'What it does not mean') + '</h3><ul class="bp">' + not.map(function (m) { return '<li>' + L(m[0], m[1]) + '</li>'; }).join('') + '</ul></div></div>' +
-      '<details class="more"><summary>' + L('التفاصيل المخبرية', 'Lab details') + icon('chev') + '</summary><div class="body"><div class="table-wrap" style="border-radius:0"><table class="labtbl"><thead><tr><th>Test</th><th>Result</th><th>Reference</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p class="t-cap">' + L('قيم توضيحية لأسرة افتراضية. المرجع المخبري الفعلي يحدده مختبر الفحص.', 'Illustrative values for a fictional family. The real reference ranges come from the screening lab.') + '</p></div></details>' +
+      '<details class="more"><summary>' + L('التفاصيل المخبرية', 'Lab details') + icon('chev') + '</summary><div class="body"><div class="table-wrap" style="border-radius:0"><table class="labtbl"><thead><tr><th>' + L('الفحص', 'Test') + '</th><th>' + L('النتيجة', 'Result') + '</th><th>' + L('المدى المرجعي', 'Reference') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="t-cap">' + L('قيم توضيحية لأسرة افتراضية. المرجع المخبري الفعلي يحدده المختبر الذي أجرى الفحص.', 'Illustrative values for a fictional family. The real reference ranges come from the laboratory that ran the test.') + '</p></div></details>' +
       '<div class="row"><button type="button" class="btn btn-primary" data-a="go" data-v="session">' + L('ابدأ جلسة الاستشارة', 'Start the counselling session') + icon('arrow', 'flip-rtl') + '</button></div></section>';
   }
 
@@ -351,7 +327,7 @@
         cells += '<div class="cell ' + cls + '"><span class="alle">' + allele(a) + allele(b) + '</span><span class="lab">' + lab + '</span></div>';
       });
     });
-    var grid = '<div class="punnett" role="img" aria-label="Punnett square"><div class="corner">' + T(nm.a) + ' ↓<br>' + T(nm.b) + ' →</div>' + hdr(B[0]) + hdr(B[1]) + cells + '</div>';
+    var grid = '<div class="punnett" role="img" aria-label="' + AL('مربع بانيت', 'Punnett square') + '"><div class="corner">' + T(nm.a) + ' ↓<br>' + T(nm.b) + ' →</div>' + hdr(B[0]) + hdr(B[1]) + cells + '</div>';
     return '<div class="punnett-detail">' + grid + '<div class="legend"><span><span class="alle"><i></i></span>' + L('نسخة سليمة', 'typical copy') + '</span><span><span class="alle"><i class="c"></i></span>' + L('نسخة متغيّرة', 'changed copy') + '</span><span><span class="alle"><i class="q"></i></span>' + L('غير معروفة', 'unknown') + '</span></div></div>';
   }
   /* plain-language view: four equally likely children, then one sentence that answers "will my child be ill?" */
@@ -370,10 +346,10 @@
     else if (pt === 'non') { answer = L('لن يُصاب أي طفل بالمرض.', 'No child will have the disease.'); sub = L('قد يحمل بعض الأطفال الصفة مثل الوالد الحامل، وهم أصحاء تمامًا.', 'Some children may carry the trait like the carrier parent, and they are completely healthy.'); }
     else { answer = L('لا يمكن أن نعرف بعد. الجواب يعتمد على نتيجة ' + other + '.', 'We cannot know yet. The answer depends on ' + otherEn + '’s result.'); sub = ''; }
     var unknownBox = pt === 'unknown' ? '<div class="ifs"><div class="if"><b>' + L('إذا كانت النتيجة: يحمل الصفة', 'If the result is: carries the trait') + '</b><span>' + L('احتمال واحد من 4 في كل حمل أن يُصاب الطفل.', 'A 1 in 4 chance in each pregnancy that the child has the disease.') + '</span></div><div class="if"><b>' + L('إذا كانت النتيجة: لا يحمل الصفة', 'If the result is: does not carry it') + '</b><span>' + L('لن يُصاب أي طفل بالمرض.', 'No child will have the disease.') + '</span></div></div>' +
-      (st.persona === 'single' && cond().premarital ? '<p class="t-small" style="margin:0">' + icon('check') + ' ' + L('نتيجة ' + other + ' تصل ضمن فحص ما قبل الزواج نفسه، فلا حاجة إلى حجز أو دعوة منفصلة.', otherEn + '’s result comes from the same premarital screening, so no separate booking or invitation is needed.') + '</p>'
+      (st.persona === 'single' && cond().premarital ? '<p class="t-small" style="margin:0">' + icon('check') + ' ' + L('نتيجة ' + other + ' تصل ضمن طلب الفحص قبل الزواج نفسه في ' + PROV_S[0] + '، فلا حاجة إلى حجز أو دعوة منفصلة.', otherEn + '’s result comes from the same premarital screening request at ' + PROV_S[1] + ', so no separate booking or invitation is needed.') + '</p>'
         : '<button type="button" class="btn btn-sm" data-a="bookt" data-v="' + (st.persona === 'newborn' ? 'parents' : 'counsel') + '">' + icon('calendar') + (st.persona === 'relative' ? L('ناقشه مع مستشار', 'Discuss with a counsellor') : L('احجز فحص الوالدين', 'Book the parents’ tests')) + '</button>') : '';
     return '<div class="stack-sm"><p class="muted">' + L('كل إنسان يحمل نسختين من الجين، ويعطي طفله نسخة واحدة منهما بالصدفة. لذلك تعتمد النتيجة على الوالدين معًا.', 'Everyone has two copies of the gene and passes one of them to each child, by chance. So the outcome depends on both parents.') + '</p>' +
-      '<div class="row"><span class="t-small" style="font-weight:600">' + L('نتيجة ' + other + ':', otherEn + '’s result:') + '</span><div class="seg" role="group" aria-label="Partner status">' + ['unknown', 'carrier', 'non'].map(function (k, i) { return '<button type="button" data-a="partner" data-v="' + k + '" aria-pressed="' + (pt === k) + '">' + T(nm.opts[i]) + '</button>'; }).join('') + '</div></div></div>' +
+      '<div class="row"><span class="t-small" style="font-weight:600">' + L('نتيجة ' + other + ':', otherEn + '’s result:') + '</span><div class="seg" role="group" aria-label="' + AL('نتيجة الطرف الآخر', 'Partner status') + '">' + ['unknown', 'carrier', 'non'].map(function (k, i) { return '<button type="button" data-a="partner" data-v="' + k + '" aria-pressed="' + (pt === k) + '">' + T(nm.opts[i]) + '</button>'; }).join('') + '</div></div></div>' +
       '<div class="punnett-wrap kidsview"><div class="answer ' + pt + '"><p class="big">' + answer + '</p>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + unknownBox + '</div>' +
       '<div class="kids-box"><p class="t-small" style="font-weight:600">' + (pt === 'unknown' ? L('في كل حمل:', 'In each pregnancy:') : L('في كل حمل، 4 احتمالات متساوية:', 'In each pregnancy, 4 equally likely outcomes:')) + '</p><div class="kids">' + kids.map(kid).join('') + '</div>' +
       '<p class="t-cap">' + L('الاحتمال نفسه في كل حمل، ولا يتأثر بالأطفال السابقين.', 'The chance is the same in every pregnancy and does not depend on earlier children.') + '</p></div></div>' +
@@ -406,7 +382,7 @@
     bthal: [
       ['ill', 'هل سأمرض؟', 'Will I become ill?', 'لا. صفة الحمل لا تتحول إلى مرض، ولا تحتاج إلى علاج. يعيش حاملو الصفة حياة طبيعية.', 'No. Carrying the trait does not turn into disease and needs no treatment. Carriers live normal lives.'],
       ['odds', 'ماذا يعني «1 من 4»؟', 'What does “1 in 4” mean?', 'إذا كان الوالدان حاملين، ففي كل حمل احتمال 1 من 4 أن يُصاب الطفل. لا يعني ذلك أن طفلًا من كل أربعة سيُصاب بالضرورة.', 'If both parents are carriers, each pregnancy has a 1 in 4 chance of an affected child. It does not mean exactly one child in four will be affected.'],
-      ['tell', 'هل يجب أن أخبر أحدًا؟', 'Do I have to tell anyone?', 'لا يلزمك ذلك. أسرتك قد تستفيد من المعرفة، وسمات تتيح لك طرقًا آمنة لا تكشف اسمك إن أردت.', 'You do not have to. Your family may benefit from knowing, and SIMAT gives you safe ways that need not reveal your name.'],
+      ['tell', 'هل يجب أن أخبر أحدًا؟', 'Do I have to tell anyone?', 'لا يلزمك ذلك. أسرتك قد تستفيد من المعرفة. إن وافقت كتابيًا تُعدّ لك سمات رسالة للأسرة لا تحمل اسمًا ولا نتيجة، وأنت من يقرّر إرسالها.', 'You do not have to. Your family may benefit from knowing. If you agree in writing, SIMAT prepares an awareness message that contains no name and no result, and you decide whether to send it.'],
       ['iron', 'هل أحتاج إلى حبوب الحديد؟', 'Do I need iron tablets?', 'ليس بسبب الصفة. صِغر كريات الدم عند الحامل لا يعني نقص الحديد، فلا تتناوله إلا إذا أكّد الطبيب نقصه.', 'Not because of the trait. Small red cells in a carrier do not mean low iron, so take it only if a doctor confirms you are low.'],
       ['treat', 'هل يمكن علاج الثلاسيميا؟', 'Can thalassaemia be treated?', 'تُعالج بنقل الدم المنتظم وأدوية إزالة الحديد، وبزراعة الخلايا الجذعية في حالات مختارة، وبالعلاج الجيني لمن هم 12 عامًا فأكثر وفق شروط. يشرح ذلك طبيب أمراض الدم.', 'It is treated with regular transfusion and iron chelation, stem-cell transplant in selected cases, and gene therapy from age 12 under set criteria. A haematologist explains the details.'],
       ['rel', 'ما الحكم الشرعي في …؟', 'What is the religious ruling on…?', '', '']],
@@ -414,7 +390,7 @@
       ['ill', 'هل ابنتنا مريضة؟', 'Is our daughter ill?', 'لا. سارة تحمل الصفة فقط، وهي سليمة ولا تحتاج إلى علاج بسببها.', 'No. Sara only carries the trait; she is healthy and needs no treatment for it.'],
       ['follow', 'هل تحتاج إلى متابعة؟', 'Does she need follow-up?', 'لا تحتاج الصفة إلى متابعة خاصة. أخبروا طبيب الأطفال، واحتفظوا بالنتيجة في سجلها، فستفيدها مستقبلًا.', 'The trait needs no special follow-up. Tell her paediatrician and keep the result in her record; it will matter to her later in life.'],
       ['next', 'ماذا عن حمل قادم؟', 'What about a future pregnancy?', 'يعتمد على نتيجتي فحصكما. إن كنتما حاملين فاحتمال إصابة كل حمل 1 من 4.', 'It depends on both your results. If you both carry it, each pregnancy has a 1 in 4 chance of an affected child.'],
-      ['who', 'أيّنا يحمل الصفة؟', 'Which of us carries it?', 'لا يمكن معرفة ذلك إلا بفحص بسيط لكل منكما.', 'Only a simple blood test for each of you can tell.'],
+      ['who', 'أيّنا يحمل الصفة؟', 'Which of us carries it?', 'لا يمكن معرفة ذلك إلا بفحص دم بسيط لكل منكما.', 'Only a simple blood test for each of you can tell.'],
       ['rel', 'ما الحكم الشرعي في …؟', 'What is the religious ruling on…?', '', '']]
   };
   function questions() {
@@ -422,7 +398,7 @@
     if (cur && cur[0] === 'rel') ans = '<div class="answer scholar"><span class="who">' + icon('mosque') + L('إحالة إلى أهل العلم', 'Referral to scholars') + '</span><p>' + L('هذا سؤال شرعي، ولا تجيب عنه سمات. نقترح عرضه على عالم موثوق أو جهة فتوى معتمدة. يمكن للمستشار الوراثي أن يشرح لك الجوانب الطبية التي يحتاجها العالِم لفهم سؤالك.', 'This is a religious question, and SIMAT does not answer it. We suggest asking a trusted scholar or a recognised fatwa body. A genetic counsellor can explain the medical facts the scholar may need.') + '</p></div>';
     else if (cur) ans = '<div class="answer"><span class="who">' + icon('book') + L('محتوى الجلسة', 'Session content') + '</span><p>' + L(cur[3], cur[4]) + '</p></div>';
     return '<p class="muted">' + L('اختر سؤالًا، أو تحدّث مع مستشار بشري.', 'Pick a question, or talk to a human counsellor.') + '</p>' +
-      '<div class="qchips" role="group" aria-label="Questions">' + qs.map(function (q) { return '<button type="button" data-a="q" data-v="' + q[0] + '" aria-pressed="' + (s.sess.q === q[0]) + '">' + L(q[1], q[2]) + '</button>'; }).join('') + '</div>' + ans +
+      '<div class="qchips" role="group" aria-label="' + AL('الأسئلة', 'Questions') + '">' + qs.map(function (q) { return '<button type="button" data-a="q" data-v="' + q[0] + '" aria-pressed="' + (s.sess.q === q[0]) + '">' + L(q[1], q[2]) + '</button>'; }).join('') + '</div>' + ans +
       '<div class="row"><button type="button" class="btn btn-sm" data-a="ask">' + icon('phone') + L('سؤالي ليس هنا · تحدّث مع مستشار', 'My question is not here · talk to a counsellor') + '</button></div>';
   }
   function summary() {
@@ -448,7 +424,7 @@
     var prev = k > 0 ? '<button type="button" class="btn" data-a="step" data-v="' + (k - 1) + '">' + icon('arrow', 'flip-rtl').replace('<svg', '<svg style="transform:scaleX(-1)"') + L('السابق', 'Back') + '</button>' : '<span></span>';
     var next = k < 4 ? '<button type="button" class="btn btn-primary" data-a="step" data-v="' + (k + 1) + '">' + L('التالي', 'Next') + icon('arrow', 'flip-rtl') + '</button>'
       : '<button type="button" class="btn btn-primary" data-a="finish"' + (s.sess.informed ? '' : ' disabled') + '>' + icon('check') + L('إنهاء الجلسة', 'Finish the session') + '</button>';
-    return head('جلسة الاستشارة الوراثية', 'Genetic counselling session', 'جلسة بالعربية في خمس خطوات. يمكنك التوقف والعودة متى شئت، ومستشار بشري متاح في كل خطوة.', 'A five-step session. Stop and come back whenever you like; a human counsellor is available at every step.') +
+    return head('جلسة الاستشارة الوراثية', 'Genetic counselling session', 'جلسة بلغتك في خمس خطوات. يمكنك التوقف والعودة متى شئت، ومستشار بشري متاح في كل خطوة.', 'A five-step session in your language. Stop and come back whenever you like; a human counsellor is available at every step.') +
       '<section class="panel">' + stepper + '<h2 style="margin-top:6px">' + T(STEPS[k]) + '</h2>' + body + '<div class="sess-foot">' + prev + next + '</div>' +
       '<p class="review-note">' + icon('alert') + L('محتوى توضيحي للعرض، بانتظار مراجعة مستشار وراثي معتمد.', 'Demonstration content, pending review by a certified genetic counsellor.') + '</p></section>';
   }
@@ -463,90 +439,87 @@
 
   /* ---------- family ---------- */
   function ln(x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>'; }
-  function txt(x, y, cls, a) { return '<text x="' + x + '" y="' + y + '" class="' + cls + '" text-anchor="middle" direction="rtl" data-l lang="ar">' + esc(a[0]) + '</text><text x="' + x + '" y="' + y + '" class="' + cls + '" text-anchor="middle" data-l lang="en">' + esc(a[1]) + '</text>'; }
-  function nodeState(id, n) {
-    var s = ps();
-    if (id === 're' && st.persona === 'couple') return { st: 'car', sb: ['الخطيبة · حاملة للصفة', 'fiancée · carrier'] };
-    return { st: n.st, sb: n.sb };
+  /* ---------- awareness message (spec §4) ----------
+     With the patient's optional written consent, SIMAT prepares per concerned ROLE an awareness message and a private link.
+     Neither carries a name, a result or an offer. The patient shares them himself; the provider never contacts a relative first
+     and never asks for relatives' names or numbers. The patient sees: prepared / shared by you / a count of relatives who registered. */
+  function linkRef(k) {
+    var h = 7, x = st.persona + ':' + k;
+    for (var i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) % 1679616;
+    var c = h.toString(36).toUpperCase(); while (c.length < 4) c = '0' + c;
+    return 'FL-' + c;
   }
-  function pedigree() {
-    var d = PED[per().ped], N = d.n, g = '', nodes = '', s = ps();
-    d.cp.forEach(function (c) {
-      var a = N[c[0]], b = N[c[1]], x1 = a.x + 22, x2 = b.x - 22;
-      if (c[2]) { g += ln(x1, a.y - 3, x2, a.y - 3) + ln(x1, a.y + 3, x2, a.y + 3); nodes += txt((a.x + b.x) / 2, a.y - 12, 'sb', ['أبناء عمومة', '1st cousins']); }
-      else g += ln(x1, a.y, x2, a.y);
-    });
-    d.sib.forEach(function (sb) {
-      var a = N[sb.p[0]], b = N[sb.p[1]], mx = (a.x + b.x) / 2, xs = sb.c.map(function (id) { return N[id].x; });
-      g += ln(mx, a.y + 3, mx, sb.y) + ln(Math.min.apply(null, xs.concat(mx)), sb.y, Math.max.apply(null, xs.concat(mx)), sb.y);
-      xs.forEach(function (x, i) { g += ln(x, sb.y, x, N[sb.c[i]].y - 20); });
-    });
-    Object.keys(N).forEach(function (id) {
-      var n = N[id]; if (n.hide) return;
-      var ns = nodeState(id, n), x = n.x, y = n.y, fill = ns.st === 'aff' ? 'var(--genome-green)' : 'var(--surface-raised)', sym;
-      if (n.s === 'm') sym = '<rect x="' + (x - 20) + '" y="' + (y - 20) + '" width="40" height="40" style="fill:' + fill + '"/>';
-      else if (n.s === 'f') sym = '<circle cx="' + x + '" cy="' + y + '" r="20" style="fill:' + fill + '"/>';
-      else sym = '<path d="M' + x + ' ' + (y - 22) + ' L' + (x + 22) + ' ' + y + ' L' + x + ' ' + (y + 22) + ' L' + (x - 22) + ' ' + y + 'Z" style="fill:' + fill + '"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" class="sb" style="fill:var(--ink)">n</text>';
-      var dot = ns.st === 'car' ? '<circle cx="' + x + '" cy="' + y + '" r="5.5" style="fill:var(--genome-green);stroke:none"/>' : '';
-      var pb = n.pb ? '<g style="stroke:var(--teal-ink);fill:var(--teal-ink)"><line x1="' + (x - 48) + '" y1="' + (y + 36) + '" x2="' + (x - 27) + '" y2="' + (y + 17) + '"/><path d="M' + (x - 24) + ' ' + (y + 14) + ' l-11 2 l7 7z" style="stroke:none"/><text x="' + (x - 52) + '" y="' + (y + 36) + '" style="stroke:none;font-size:12px;font-weight:600" text-anchor="end">P</text></g>' : '';
-      var inv = d.inv.indexOf(id) >= 0, sel = s.sel === id;
-      var ring = n.s === 'f' ? '<circle class="sel" cx="' + x + '" cy="' + y + '" r="28" style="fill:none;stroke:none"/>' : '<rect class="sel" x="' + (x - 28) + '" y="' + (y - 28) + '" width="56" height="56" rx="6" style="fill:none;stroke:none"/>';
-      var lbl = txt(x, y + 40, 'nm', n.nm) + txt(x, y + 57, 'sb', ns.sb) + (n.ch && ns.st === 'unk' ? txt(x, y + 74, 'ch', n.ch) : '');
-      var open = inv ? '<g class="node' + (sel ? ' selected' : '') + '" tabindex="0" role="button" data-a="sel" data-v="' + id + '" aria-label="' + esc(n.nm[1]) + '">' : '<g>';
-      nodes += open + (inv ? '<rect x="' + (x - 56) + '" y="' + (y - 30) + '" width="112" height="112" style="fill:transparent;stroke:none"/>' : '') + ring + '<g style="stroke:var(--ink);stroke-width:2.5">' + sym + '</g>' + dot + pb + lbl + '</g>';
-    });
-    return '<div class="ped-wrap" dir="ltr"><svg class="ped" viewBox="0 0 ' + d.w + ' ' + d.h + '" role="img" aria-label="Family pedigree"><g style="stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;fill:none">' + g + '</g>' + nodes + '</svg></div>';
-  }
-  function pedKey() {
-    var k = function (svg, a, e) { return '<span><svg viewBox="0 0 20 20" aria-hidden="true">' + svg + '</svg>' + L(a, e) + '</span>'; };
-    return '<div class="ped-key">' + k('<rect x="3" y="3" width="14" height="14" style="fill:none;stroke:var(--ink);stroke-width:2"/>', 'ذكر', 'male') + k('<circle cx="10" cy="10" r="7" style="fill:none;stroke:var(--ink);stroke-width:2"/>', 'أنثى', 'female') +
-      k('<circle cx="10" cy="10" r="7" style="fill:var(--genome-green);stroke:var(--ink);stroke-width:2"/>', 'مصاب', 'affected') + k('<circle cx="10" cy="10" r="7" style="fill:none;stroke:var(--ink);stroke-width:2"/><circle cx="10" cy="10" r="2.5" style="fill:var(--genome-green)"/>', 'حامل للصفة', 'carrier') +
-      k('<line x1="2" y1="7" x2="18" y2="7" style="stroke:var(--ink);stroke-width:2"/><line x1="2" y1="13" x2="18" y2="13" style="stroke:var(--ink);stroke-width:2"/>', 'زواج أقارب', 'consanguineous') + k('<line x1="3" y1="17" x2="14" y2="6" style="stroke:var(--teal-ink);stroke-width:2"/><path d="M16 4 l-6 1 l4 4z" style="fill:var(--teal-ink)"/>', 'صاحب النتيجة', 'person tested first (proband)') + '</div>';
-  }
+  function linkUrl(k) { return 'https://simat.example/f/' + linkRef(k).slice(3).toLowerCase(); }
+  function letterRoles() { return FAMV[per().ped].groups.filter(function (g) { return g[6]; }); }
+  function choiceOf(id) { return ps().choices[id] || 'general'; }
   function letter(id) {
-    var c = cond(), info = REL_INFO[id], minor = id === 'la', partner = id === 're';
-    var to = minor ? L('إلى وليّ أمر الطفلة', 'To the child’s guardian') : partner ? L('إلى المستفيدة الكريمة', 'Dear recipient') : L('إلى المستفيد الكريم', 'Dear recipient');
-    var body = partner ? L('يُتاح لكِ إجراء فحص دم بسيط ومجاني لمعرفة ما إذا كنتِ تحملين ' + c.trait[0] + '. معرفة ذلك تساعدكِ في اتخاذ قراراتك الصحية بوعي.', 'You can take a simple, free blood test to learn whether you carry the ' + c.trait[1] + '. Knowing helps you make informed health decisions.')
-      : L('تبيّن من فحوصات حديثة أن صفة وراثية في الدم (' + c.trait[0] + ') موجودة في العائلة الممتدة. هذه الصفة لا تسبب مرضًا لمن يحملها، لكن معرفتها مهمة ' + (minor ? 'للطفلة ولمستقبلها' : 'لك ولأسرتك في المستقبل') + '. ندعو' + (minor ? 'كم لإجراء فحص بسيط ومجاني للطفلة' : 'ك لإجراء فحص دم بسيط ومجاني') + '، ويمكن الحجز عبر تطبيق صحتي.',
-        'Recent tests show that a blood trait (' + c.trait[1] + ') runs in the extended family. It causes no illness in carriers, but knowing about it matters for ' + (minor ? 'the child’s future' : 'you and your family') + '. You are invited to a simple, free blood test' + (minor ? ' for the child' : '') + ', bookable through the Sehhaty app.');
-    return '<div class="letter" dir="auto"><div class="lh"><b>' + L('دعوة لفحص دم مجاني', 'Invitation for a free blood test') + '</b><small>' + L('الجهة الصحية في منطقتك (محاكاة)', 'Your regional health authority (simulated)') + ' · <span class="mono">INV-' + (4100 + id.charCodeAt(0) * 7 % 900) + '</span></small></div>' +
-      '<p>' + to + '،</p><p>' + body + '</p><p>' + L('لا تذكر هذه الرسالة اسم أي فرد من العائلة، وستكون النتيجة خاصة ب' + (minor ? 'الطفلة ووليّ أمرها' : (partner ? 'كِ' : 'ك')) + ' وحد' + (minor ? 'هما' : (partner ? 'كِ' : 'ك')) + '.', 'This letter does not name anyone in the family, and the result will be private to ' + (minor ? 'the child and guardian' : 'you') + ' alone.') + '</p>' +
-      '<p class="ft">' + L('معاينة فقط. في النموذج التجريبي لا تُرسل أي دعوة.', 'Preview only. In this demo no invitation is sent.') + ' · ' + T(info.to) + '</p></div>';
+    var c = cond(), tr = [c.trait[0], c.trait[1].toLowerCase()];
+    return '<div class="letter" dir="auto"><div class="lh"><b>' + L('رسالة التوعية (نص الرسالة النصية)', 'Awareness message (text message)') + '</b><small>' + L('سمات · منصة للاستشارة الوراثية', 'SIMAT · genetic counselling platform') + ' · <span class="mono">' + linkRef(id) + '</span></small></div>' +
+      '<p>' + L('سمات: رسالة توعية صحية. فحص بسيط يبيّن إن كنت تحمل صفة وراثية شائعة في المملكة، ومعرفتها تهمّك وتهمّ أبناءك في المستقبل. هذه الرسالة لا تذكر اسم أحد ولا أي حالة أو نتيجة.', 'SIMAT: a health awareness message. A simple test can show whether you carry a common inherited trait, which matters for you and your future children. This message names no one and states no condition or result.') + '</p>' +
+      '<p>' + L('إن رغبت، افتح رابطك الخاص ووافق بنفسك، فتعرف الفحص المقترح لك، ولك أن تجريه في أي مختبر مرخّص تختاره. وإن لم ترغب فتجاهل الرسالة، ولن يُسجَّل عنك شيء.', 'If you wish, open your private link and give your own consent to see the test suggested for you, which you can have at any licensed laboratory you choose. If not, ignore this message and nothing about you is recorded.') + '</p>' +
+      '<p class="flink"><span class="t-cap">' + L('الرابط الخاص', 'Private link') + '</span><span class="ltr mono">' + linkUrl(id) + '</span></p>' +
+      '<p class="ft">' + L('ترسلها سمات بموافقة أحد أفراد العائلة. لا تذكر اسمًا ولا حالة ولا نتيجة، ولا تحمل أي عرض تجاري.', 'Sent by SIMAT with a family member’s consent. It names no one, no condition and no result, and carries no commercial offer.') + '</p></div>';
   }
+  /* "my own words": personal templates. They mention the patient's own result, so they are never the default. */
   function defaultDraft(id) {
-    var c = cond();
-    var d = {
-      re: ['ريم، أرجو أن تكوني بخير. ظهرت نتيجة فحصي قبل الزواج، وتبيّن أنني أحمل ' + c.trait[0] + '. هي صفة لا تسبب مرضًا لي، لكن من المهم أن نعرف نتيجتك أيضًا لنفهم الاحتمالات معًا. يمكننا أن نتحدث مع مستشار وراثي معًا إن أردتِ.', 'Reem, I hope you are well. My premarital result shows I carry the ' + c.trait[1] + '. It does not make me ill, but it matters that we know your result too so we understand the chances together. We can talk to a genetic counsellor together if you like.'],
-      la: ['أبي وأمي، قرأت عن نتيجتي وفهمت أن لما قد تحمل الصفة أيضًا. الفحص بسيط ومجاني، ومعرفته تفيدها مستقبلًا. القرار لكما، وأحببت أن أشارككما ما عرفت.', 'Dad, Mum, I learned from my result that Lama may carry the trait too. The test is simple and free, and knowing could help her later. It is your decision; I wanted to share what I learned.'],
-      un: ['السلام عليكم يا عمي، أرجو أن تكون بخير. أجريت مؤخرًا فحص ما قبل الزواج، وتبيّن أنني أحمل ' + c.trait[0] + '. هي صفة وراثية لا تسبب مرضًا لمن يحملها، لكنها قد تكون موجودة لدى آخرين في العائلة. الفحص بسيط ومجاني عبر تطبيق صحتي. أحببت أن أخبرك لأن صحتك وصحة أبنائك تهمني.', 'Peace be upon you, Uncle. I recently had my premarital test and found I carry the ' + c.trait[1] + '. It is inherited and causes no illness in carriers, but others in the family may have it too. The test is simple and free through the Sehhaty app. I wanted you to know because your health and your children’s matter to me.'],
-      co: ['أهلًا عبدالله، أتمنى أن تكون بخير. عرفت من فحص ما قبل الزواج أنني أحمل ' + c.trait[0] + '، وهي صفة وراثية قد تكون في العائلة. الفحص سهل ومجاني عبر صحتي، وأحببت أن تعرف قبل أن تُقدم على الزواج.', 'Hi Abdullah, hope you are well. My premarital test showed I carry the ' + c.trait[1] + ', which may run in the family. The test is easy and free through Sehhaty, and I wanted you to know before you marry.'],
-      fsib: ['السلام عليكم، رُزقنا بسارة والحمد لله، وأظهر فحص المواليد أنها تحمل ' + c.trait[0] + '. هذا يعني أن أحدنا يحملها، وقد تكون موجودة لدى آخرين في العائلة. الفحص بسيط ومجاني.', 'Peace be upon you. We were blessed with Sara, and her newborn screening shows she carries the ' + c.trait[1].toLowerCase() + '. One of us carries it, and others in the family may too. The test is simple and free.'],
-      hsib: ['السلام عليكم، رُزقنا بسارة والحمد لله، وأظهر فحص المواليد أنها تحمل ' + c.trait[0] + '. هذا يعني أن أحدنا يحملها، وقد تكون موجودة لدى آخرين في العائلة. الفحص بسيط ومجاني.', 'Peace be upon you. We were blessed with Sara, and her newborn screening shows she carries the ' + c.trait[1].toLowerCase() + '. One of us carries it, and others in the family may too. The test is simple and free.'],
-      ma: ['مها، ظهرت نتيجة فحصي وتبيّن أنني أحمل ' + c.trait[0] + '. قد تحملينها أنتِ أيضًا، والفحص بسيط ومجاني. أخبرتك لأن ذلك يهمك قبل الزواج.', 'Maha, my test shows I carry the ' + c.trait[1] + '. You may carry it too, and the test is simple and free. I am telling you because it matters before marriage.'],
-      par: ['أبي وأمي، تبيّن من فحصي أنني أحمل ' + c.trait[0] + '، وغالبًا ورثتها من أحدكما. الفحص بسيط ومجاني إن أحببتما أن تعرفا.', 'Dad, Mum, my test shows I carry the ' + c.trait[1] + ', most likely from one of you. The test is simple and free if you would like to know.']
+    var c = cond(), t = c.trait[0], e = c.trait[1], el = e.toLowerCase(), ped = per().ped;
+    var lab = ['الفحص بسيط، ويمكن إجراؤه في أي مختبر مرخّص.', 'The test is simple and can be done at any licensed laboratory.'];
+    var D = {
+      fam0427: {
+        par: ['أبي وأمي، أجريت فحص ما قبل الزواج، وتبيّن أنني أحمل ' + t + '. هي صفة لا تسبب مرضًا، وغالبًا ورثتها من أحدكما. ' + lab[0] + ' أحببت أن أشارككما ما عرفت، والقرار لكما.', 'Dad, Mum, I had my premarital test and found I carry the ' + e + '. It causes no illness, and I most likely inherited it from one of you. ' + lab[1] + ' I wanted to share what I learned; the decision is yours.'],
+        sib: ['إخوتي وأخواتي، تبيّن من فحص ما قبل الزواج أنني أحمل ' + t + '. قد يحملها بعضكم أيضًا، وهي لا تسبب مرضًا لمن يحملها، لكن معرفتها مهمة قبل الزواج. ' + lab[0], 'Brothers and sisters, my premarital test shows I carry the ' + e + '. Some of you may carry it too. It causes no illness in carriers, but knowing matters before marriage. ' + lab[1]],
+        wide: ['السلام عليكم، أرجو أن تكونوا بخير. أجريت مؤخرًا فحص ما قبل الزواج، وتبيّن أنني أحمل ' + t + '. هي صفة وراثية لا تسبب مرضًا لمن يحملها، لكنها قد تكون موجودة لدى آخرين في العائلة. ' + lab[0] + ' أحببت أن أخبركم لأن صحتكم وصحة أبنائكم تهمني.', 'Peace be upon you, I hope you are well. I recently had my premarital test and found I carry the ' + e + '. It is inherited and causes no illness in carriers, but others in the family may have it too. ' + lab[1] + ' I wanted you to know because your health and your children’s matter to me.'],
+        re: ['ريم، أرجو أن تكوني بخير. ظهرت نتيجة فحصي، وتبيّن أنني أحمل ' + t + '. هي صفة لا تسبب مرضًا لي، لكن من المهم أن نعرف نتيجتك أيضًا لنفهم الاحتمالات معًا. يمكننا أن نتحدث مع مستشار وراثي معًا إن أردتِ.', 'Reem, I hope you are well. My result shows I carry the ' + e + '. It does not make me ill, but it matters that we know your result too so we understand the chances together. We can talk to a genetic counsellor together if you like.'] },
+      fam0533: {
+        wide: ['السلام عليكم، رُزقنا بسارة والحمد لله، وأظهر فحص المواليد أنها تحمل ' + t + '. هذا يعني أن أحدنا يحملها، وقد تكون موجودة لدى آخرين في العائلة. ' + lab[0], 'Peace be upon you. We were blessed with Sara, and her newborn screening shows she carries the ' + el + '. One of us carries it, and others in the family may too. ' + lab[1]] },
+      relfam: {
+        par: ['أبي وأمي، تبيّن من فحصي أنني أحمل ' + t + '، وغالبًا ورثتها من أحدكما. ' + lab[0] + ' إن أحببتما أن تعرفا، فالقرار لكما.', 'Dad, Mum, my test shows I carry the ' + e + ', most likely from one of you. ' + lab[1] + ' If you would like to know, the decision is yours.'],
+        sib: ['ظهرت نتيجة فحصي، وتبيّن أنني أحمل ' + t + '. قد تحملونها أنتم أيضًا. ' + lab[0] + ' أخبرتكم لأن ذلك يهمكم قبل الزواج.', 'My test shows I carry the ' + e + '. You may carry it too. ' + lab[1] + ' I am telling you because it matters before marriage.'],
+        wide: ['السلام عليكم، أجريت فحصًا وتبيّن أنني أحمل ' + t + '، وهي صفة وراثية قد تكون في العائلة ولا تسبب مرضًا لمن يحملها. ' + lab[0] + ' أحببت أن تعرفوا.', 'Peace be upon you. I had a test and found I carry the ' + e + ', an inherited trait that may run in the family and causes no illness in carriers. ' + lab[1] + ' I wanted you to know.'] }
     };
-    return d[id];
+    return (D[ped] && D[ped][id]) || D.fam0427.wide;
   }
-  function relCard(id) {
-    var s = ps(), d = PED[per().ped], n = d.n[id], info = REL_INFO[id], ch = s.choices[id] || null, ns = nodeState(id, n);
-    var chip = ch === 'official' ? '<span class="chip ok">' + icon('check') + L('دعوة رسمية مُعدّة', 'Official invitation prepared') + '</span>' : ch === 'own' ? '<span class="chip ok">' + icon('check') + L('رسالتك مُعدّة', 'Your message prepared') + '</span>' : ch === 'none' ? '<span class="chip">' + L('ليس الآن', 'Not now') + '</span>' : '<span class="chip dash">' + L('لم يُقرَّر', 'Undecided') + '</span>';
-    var chance = n.ch && ns.st === 'unk' ? '<span class="chance">' + T(n.ch) + '</span>' : '<span class="chance">' + T(ns.sb) + '</span>';
+  function famStatus(compact) {
+    var s = ps();
+    if (!s.cons.family) return compact ? '<p class="t-small muted" id="fam-status">' + L('لم تُعدّ رسالة للأسرة بعد، فذلك يحتاج إلى موافقتك المكتوبة.', 'No awareness message yet: it needs your written consent.') + '</p>' : '';
+    var roles = letterRoles(), prep = roles.filter(function (g) { return choiceOf(g[6]) !== 'none'; }).length;
+    var shared = roles.filter(function (g) { return s.shared[g[6]]; }).length;
+    var reg = shared ? 1 : 0;
+    var tile = function (n, a, e) { return '<div class="fs"><b>' + n + '</b><span>' + L(a, e) + '</span></div>'; };
+    return '<div class="fam-status" id="fam-status">' + tile(prep, 'رسائل مُعدّة', 'Letters prepared') + tile(shared, 'أرسلتها سمات', 'Sent by SIMAT') +
+      (s.regShown ? tile(reg, 'أقارب وافقوا بأنفسهم (قيمة للعرض)', 'Relatives who consented themselves (demo value)')
+        : '<div class="fs"><button type="button" class="btn btn-sm" id="regcount-btn" data-a="regcount">' + L('اعرض عدد من سجّل', 'Show how many registered') + '</button><span>' + L('عدد فقط', 'A count only') + '</span></div>') +
+      '</div>' + (compact ? '' : '<p class="t-cap">' + L('تعرض سمات العدد فقط، ولا تعرض أبدًا من وافق من أقاربك.', 'SIMAT shows the count only, never which relatives consented.') + '</p>');
+  }
+  function relCard(g) {
+    var id = g[6], s = ps(), ch = choiceOf(id), sh = s.shared[id];
+    var chip = ch === 'none' ? '<span class="chip">' + L('ليس الآن', 'Not now') + '</span>' : sh ? '<span class="chip ok">' + icon('check') + L('أرسلتها سمات', 'Sent by SIMAT') + '</span>' : '<span class="chip ok">' + icon('check') + L('مُعدّة', 'Prepared') + '</span>';
     var m = function (k, ic, a, e, sa, se) { return '<button type="button" data-a="method" data-v="' + id + ':' + k + '" aria-pressed="' + (ch === k) + '">' + icon(ic) + '<span>' + L(a, e) + '</span><small>' + L(sa, se) + '</small></button>'; };
+    var share = function (cp) {
+      return '<div class="row share-row">' + cp +
+        '<button type="button" class="btn btn-sm" data-a="wa" data-v="' + id + '">' + icon('send') + L('واتساب (محاكاة)', 'WhatsApp (simulated)') + '</button>' +
+        '<button type="button" class="btn btn-sm" data-a="sms" data-v="' + id + '">' + icon('message') + L('رسالة نصية (محاكاة)', 'SMS (simulated)') + '</button>' +
+        '<button type="button" class="btn btn-sm" data-a="print" data-v="' + id + '">' + icon('download') + L('تنزيل الرسالة للطباعة (محاكاة)', 'Download letter to print (simulated)') + '</button></div>';
+    };
     var extra = '';
-    if (ch === 'official') extra = letter(id);
+    if (ch === 'general') extra = letter(id) + '<div class="row share-row"><label class="t-small" style="font-weight:600" for="ph-' + id + '">' + L('رقم جوال هذا القريب', 'This relative’s mobile number') + '</label><input type="tel" dir="ltr" inputmode="tel" id="ph-' + id + '" placeholder="05•• ••• •••" autocomplete="off" style="max-width:180px">' +
+        '<button type="button" class="btn btn-sm btn-primary" data-a="simatsend" data-v="' + id + '">' + icon('send') + L('ترسلها سمات (محاكاة)', 'SIMAT sends it (simulated)') + '</button></div>';
     if (ch === 'own') {
       var dr = s.drafts[id] || defaultDraft(id);
-      extra = '<div class="draft"><label class="t-small" style="font-weight:600" for="dr-' + id + '-' + S.lang() + '">' + L('رسالتك (عدّلها كما تشاء)', 'Your message (edit freely)') + '</label>' +
+      extra = '<div class="draft"><label class="t-small" style="font-weight:600" for="dr-' + id + '-' + S.lang() + '">' + L('رسالتك بكلماتك (عدّلها كما تشاء)', 'Your message in your own words (edit freely)') + '</label>' +
+        '<p class="t-small note-own">' + icon('alert') + L('هذه الرسالة تذكر نتيجتك. أرسلها فقط إن أردت أن يعرفها هذا القريب.', 'This message mentions your result. Send it only if you want this relative to know it.') + '</p>' +
         '<div data-l lang="ar"><textarea dir="rtl" id="dr-' + id + '-ar" data-a="draft" data-v="' + id + ':0">' + esc(dr[0]) + '</textarea></div><div data-l lang="en"><textarea dir="ltr" id="dr-' + id + '-en" data-a="draft" data-v="' + id + ':1">' + esc(dr[1]) + '</textarea></div>' +
-        '<div class="row"><button type="button" class="btn btn-sm" data-a="copy" data-v="' + id + '">' + icon('copy') + L('نسخ الرسالة', 'Copy message') + '</button><button type="button" class="btn btn-sm" data-a="wa" data-v="' + id + '">' + icon('send') + L('فتح واتساب (محاكاة)', 'Open WhatsApp (simulated)') + '</button></div>' +
-        '<p class="t-cap">' + L('أنت من يرسل الرسالة. سمات لا تتواصل مع أقاربك نيابة عنك.', 'You send the message yourself. SIMAT never contacts your relatives for you.') + '</p></div>';
+        '<p class="t-cap">' + L('يُضاف الرابط الخاص في آخر رسالتك: ', 'The private link is added at the end of your message: ') + '<span class="ltr mono">' + linkUrl(id) + '</span></p></div>' +
+        share('<button type="button" class="btn btn-sm" data-a="copy" data-v="' + id + '">' + icon('copy') + L('نسخ الرسالة', 'Copy message') + '</button>');
     }
-    return '<article class="rel' + (s.sel === id ? ' selected' : '') + '" id="rel-' + id + '"><div class="rel-head"><div class="who"><b>' + T(n.nm) + '</b><small>' + T(info.rel) + '</small></div>' + chip + '</div>' + chance +
-      '<div class="methods" role="group">' + m('official', 'letter', 'دعوة رسمية', 'Official invitation', 'من الجهة الصحية ولا تذكر اسمك', 'From the health authority; never names you') +
-      m('own', 'message', 'رسالة منك', 'Your own message', 'تكتبها وترسلها بنفسك', 'You write and send it') + m('none', 'clock', 'ليس الآن', 'Not now', 'يمكنك العودة لاحقًا', 'You can come back later') + '</div>' + extra + '</article>';
+    return '<article class="rel' + (s.sel === id ? ' selected' : '') + '" id="rel-' + id + '"><div class="rel-head"><div class="who"><b>' + L(g[1], g[2]) + '</b><small>' + L(g[3], g[4]) + '</small></div>' + chip + '</div>' +
+      '<div class="methods" role="group" aria-label="' + AL('نوع الرسالة', 'Letter type') + '">' + m('general', 'letter', 'رسالة توعية من سمات', 'Awareness message from SIMAT', 'بلا اسمك ولا الحالة · الخيار الافتراضي', 'Names neither you nor the condition · the default') +
+      m('own', 'message', 'بكلماتي', 'My own words', 'رسالة شخصية تذكر نتيجتك وترسلها أنت', 'A personal message that mentions your result, sent by you') + m('none', 'clock', 'ليس الآن', 'Not now', 'يمكنك العودة لاحقًا', 'You can come back later') + '</div>' + extra +
+      '<p class="t-cap">' + L('رسالة التوعية ترسلها سمات إلى الرقم الذي تُدخله أنت، ويُستخدم الرقم للإرسال فقط. لا يجمع موظفو المنشأة أي رقم ولا يتواصلون مع أقاربك. أما الرسالة بكلماتك فترسلها أنت بنفسك.', 'SIMAT sends the awareness message to the number you enter, and the number is used for sending only. Provider staff collect no number and never contact your relatives. A message in your own words you send yourself.') + '</p></article>';
   }
   /* patient-facing family tree: three generations, roles only (no names, ages or results of relatives).
-     kinds: me = the person, inv = concerned and invited, base = shown for structure, partner = fiancée */
+     kinds: me = the person, inv = concerned (covered by the awareness message), base = shown for structure, partner = fiancée,
+     next = first cousins: not concerned in the first round; offered the awareness message only after their own parent is found to carry the trait */
   var FTREE = {
     fam0427: { w: 1100, h: 400,
       n: [
@@ -556,11 +529,11 @@
         ['fa', 680, 190, 'الأب', 'Father', '', '', 'inv'],
         ['mo', 420, 190, 'الأم', 'Mother', '', '', 'inv'],
         ['ma', 110, 190, 'الأخوال والخالات', 'Aunts & uncles', 'إخوة أمك', 'mother’s side', 'inv'],
-        ['c1', 990, 335, 'أبناؤهم', 'Their children', 'أبناء عمومتك', 'your cousins', 'inv'],
+        ['c1', 990, 335, 'أبناؤهم', 'Their children', 'أبناء عمومتك', 'your cousins', 'next'],
         ['me', 640, 335, 'أنت', 'You', 'حامل للصفة', 'carrier', 'me'],
         ['sb', 460, 335, 'إخوتك وأخواتك', 'Your siblings', '', '', 'inv'],
         ['pt', 820, 335, 'خطيبتك', 'Your fiancée', 'ضمن فحص الزواج', 'premarital screening', 'partner'],
-        ['c2', 110, 335, 'أبناؤهم', 'Their children', 'أبناء خؤولتك', 'your cousins', 'inv']],
+        ['c2', 110, 335, 'أبناؤهم', 'Their children', 'أبناء خؤولتك', 'your cousins', 'next']],
       fam: [['gp', ['un', 'fa'], 120], ['gm', ['mo', 'ma'], 120], ['fa|mo', ['me', 'sb'], 265], ['un', ['c1'], 265], ['ma', ['c2'], 265]],
       mar: [['fa', 'mo'], ['me', 'pt']] },
     fam0533: { w: 1100, h: 400,
@@ -583,10 +556,10 @@
         ['fa', 680, 190, 'الأب', 'Father', '', '', 'inv'],
         ['mo', 420, 190, 'الأم', 'Mother', '', '', 'inv'],
         ['ma', 110, 190, 'الأخوال والخالات', 'Aunts & uncles', 'إخوة أمك', 'mother’s side', 'inv'],
-        ['c1', 990, 335, 'أبناؤهم', 'Their children', 'أبناء عمومتك', 'your cousins', 'inv'],
+        ['c1', 990, 335, 'أبناؤهم', 'Their children', 'أبناء عمومتك', 'your cousins', 'next'],
         ['me', 640, 335, 'أنت', 'You', 'حامل للصفة', 'carrier', 'me'],
         ['sb', 460, 335, 'إخوتك وأخواتك', 'Your siblings', '', '', 'inv'],
-        ['c2', 110, 335, 'أبناؤهم', 'Their children', 'أبناء خؤولتك', 'your cousins', 'inv']],
+        ['c2', 110, 335, 'أبناؤهم', 'Their children', 'أبناء خؤولتك', 'your cousins', 'next']],
       fam: [['gp', ['un', 'fa'], 120], ['gm', ['mo', 'ma'], 120], ['fa|mo', ['me', 'sb'], 265], ['un', ['c1'], 265], ['ma', ['c2'], 265]],
       mar: [['fa', 'mo']] }
   };
@@ -604,54 +577,77 @@
     d.n.forEach(function (n) {
       var x = n[1] - W / 2, y = n[2] - H / 2, kind = n[7], t = ar ? n[3] : n[4], sub = ar ? n[5] : n[6];
       var fill = kind === 'me' ? '#103500' : kind === 'inv' ? '#FFFBEA' : kind === 'car' ? '#E3F4F2' : '#FFFFFF';
-      var stroke = kind === 'me' ? '#103500' : kind === 'inv' ? '#E0BE3A' : kind === 'car' ? '#00717A' : '#C9D6C4';
+      var stroke = kind === 'me' ? '#103500' : kind === 'inv' || kind === 'next' ? '#E0BE3A' : kind === 'car' ? '#00717A' : '#C9D6C4';
       var tc = kind === 'me' ? '#FFFFFF' : '#103500', sc = kind === 'me' ? '#CFE3C7' : '#58714F';
       var glow = kind === 'me' ? '<rect x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (W + 14) + '" height="' + (H + 14) + '" rx="18" fill="#10350022"/>' : '';
-      var dot = kind === 'inv' ? '<circle cx="' + (x + (ar ? 14 : W - 14)) + '" cy="' + (y + 14) + '" r="6" fill="#EFBF04" stroke="#fff" stroke-width="2"/>' : '';
-      var dash = kind === 'partner' || kind === 'base' ? ' stroke-dasharray="6 5"' : '';
-      nodes += glow + '<rect' + (kind === 'me' && !N._me ? (N._me = 1, ' class="fme"') : '') + ' x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" rx="12" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2"' + dash + '/>' + dot +
+      var dot = kind === 'inv' ? '<circle cx="' + (x + (ar ? 14 : W - 14)) + '" cy="' + (y + 14) + '" r="6" fill="#EFBF04" stroke="#fff" stroke-width="2"/>' :
+        kind === 'next' ? '<circle cx="' + (x + (ar ? 14 : W - 14)) + '" cy="' + (y + 14) + '" r="5" fill="#FFFFFF" stroke="#E0BE3A" stroke-width="2"/>' : '';
+      var dash = kind === 'partner' || kind === 'base' ? ' stroke-dasharray="6 5"' : kind === 'next' ? ' stroke-dasharray="3 4"' : '';
+      nodes += glow + '<rect' + (kind === 'me' && !N._me ? (N._me = 1, ' class="fme"') : kind === 'next' ? ' class="fnext" data-rt-state="next"' : '') + ' x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" rx="12" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2"' + dash + '/>' + dot +
         '<text x="' + n[1] + '" y="' + (n[2] + (sub ? -4 : 6)) + '" text-anchor="middle" font-size="' + Math.min(17, Math.floor((W - 18) / (String(t).length * (ar ? 0.5 : 0.56)))) + '" font-weight="700" fill="' + tc + '">' + esc(t) + '</text>' +
         (sub ? '<text x="' + n[1] + '" y="' + (n[2] + 18) + '" text-anchor="middle" font-size="13" fill="' + sc + '">' + esc(sub) + '</text>' : '');
     });
     var gen = function (y, a, e) { return '<text x="' + (ar ? d.w - 8 : 8) + '" y="' + y + '" text-anchor="' + (ar ? 'end' : 'start') + '" font-size="12" fill="#7A8F72">' + esc(ar ? a : e) + '</text>'; };
     return '<div class="ftree-wrap"><svg class="ftree" viewBox="0 0 ' + d.w + ' ' + d.h + '" role="img" aria-label="' + esc(ar ? 'شجرة الأسرة بالأدوار فقط' : 'Family tree, roles only') + '" style="font-family:inherit"><g stroke="#8FA588" stroke-width="2.5" stroke-linecap="round">' + g + '</g>' + nodes + '</svg></div><p class="ftree-hint">' + L('اسحب أفقيًا لرؤية بقية الشجرة', 'Swipe sideways to see the rest of the tree') + '</p>';
   }
-  function famChip(c, me) {
-    var cls = me ? 'me' : c[3] === 'car' ? 'car' : c[2] ? 'inv' : '';
-    return '<span class="fchip ' + cls + '">' + (me ? icon('user') : '') + L(c[0], c[1]) + (c[2] ? '<i class="dot" aria-hidden="true"></i>' : '') + '</span>';
+  function famConsent() {
+    var s = ps(), nb = st.persona === 'newborn';
+    if (s.cons.family) return '<section class="panel" id="fam-consent"><h2>' + icon('check') + L('موافقتك على إبلاغ الأسرة مسجّلة', 'Your consent to family notification is recorded') + '</h2>' +
+      '<p class="sub">' + L('وقّعتها عبر نفاذ (محاكاة). يمكنك سحبها في أي وقت من «الخصوصية والموافقات»، فتتوقف روابط الأسرة الخاصة عن العمل.', 'Signed with Nafath (simulated). You can withdraw it at any time from Privacy & consent, and the private links stop working.') + '</p>' +
+      '<div class="row"><button type="button" class="btn btn-sm" data-a="go" data-v="privacy">' + icon('sliders') + L('إدارة الموافقات', 'Manage consents') + '</button></div></section>';
+    return '<section class="panel" id="fam-consent"><h2>' + icon('letter') + L('إبلاغ الأسرة: موافقة مكتوبة اختيارية', 'Telling your family: optional written consent') + '</h2>' +
+      '<p class="sub">' + (nb ? L('بدون موافقتكما لا يحدث شيء.', 'Without your consent nothing happens.') : L('بدون موافقتك لا يحدث شيء.', 'Without your consent nothing happens.')) + '</p><ul class="bp">' +
+      '<li>' + L('تختار من تريد إبلاغه من أقاربك المعنيّين، وتُدخل رقمه، فترسل له سمات رسالة توعية ورابطًا خاصًا.', 'You choose which concerned relatives to notify and enter their numbers, and SIMAT sends each an awareness message and a private link.') + '</li>' +
+      '<li>' + L('الرسالة لا تذكر اسمك ولا الحالة ولا أي عرض تجاري، والرابط لا يفتح المعلومات إلا بعد موافقة القريب.', 'The message names neither you nor the condition and carries no commercial offer; the link opens the information only after the relative consents.') + '</li>' +
+      '<li>' + L('أنت من يقرّر هل تُرسل، ولمن، ومتى. لا يتواصل موظفو المنشأة مع أقاربك ولا يجمعون أرقامهم، وتُستخدم الأرقام التي تُدخلها للإرسال فقط.', 'You decide whether it is sent, to whom and when. Provider staff never contact your relatives or collect their numbers, and the numbers you enter are used for sending only.') + '</li>' +
+      '<li>' + L('يمكنك سحب موافقتك في أي وقت من «الخصوصية والموافقات».', 'You can withdraw your consent at any time from Privacy & consent.') + '</li></ul>' +
+      (s.sess.done ? '' : '<p class="t-cap">' + L('يُفضّل أن تقرّر بعد جلسة الاستشارة.', 'It is best decided after your counselling session.') + '</p>') +
+      '<div class="row"><button type="button" class="btn btn-primary" id="famconsent-btn" data-a="famconsent">' + icon('check') + L('أوافق وأوقّع عبر نفاذ (محاكاة)', 'I agree · sign with Nafath (simulated)') + '</button></div></section>';
   }
   function vFamily() {
     if (!hasResult()) return head('أسرتي', 'My family', 'تظهر هنا بعد نتيجتك.', 'This appears after your result.') + '<section class="panel"><p class="empty">' + L('لا شيء هنا بعد. نتيجتك أولًا.', 'Nothing here yet. Your result comes first.') + '</p></section>';
-    var f = FAMV[per().ped], s = ps(); s.famSeen = true;
+    var f = FAMV[per().ped], s = ps(), on = s.cons.family; s.famSeen = true;
     var tiers = famTree() +
-      '<div class="fam-key"><span><i class="k me"></i>' + L('أنت', 'You') + '</span><span><i class="k inv"></i>' + L('معنيّ بالفحص، وتصله دعوة رسمية', 'Concerned, receives an official invitation') + '</span><span><i class="k base"></i>' + L('للتوضيح فقط', 'Shown for context') + '</span></div>';
+      '<div class="fam-key"><span><i class="k me"></i>' + L('أنت', 'You') + '</span><span><i class="k inv"></i>' + L('معنيّ بالفحص، ويمكن أن ترسل له سمات رسالة توعية', 'Concerned; SIMAT can send this role an awareness message') + '</span>' +
+      (FTREE[per().ped].n.some(function (n) { return n[7] === 'next'; }) ? '<span class="fk-next" data-rt-state="next"><i class="k next"></i>' + L('خطوة لاحقة · أبناء العمومة والخؤولة: غير معنيّين في الجولة الأولى؛ تُقدَّم لهم رسالة التوعية فقط بعد أن يتبيّن أن والدهم أو والدتهم (عمّك أو عمّتك أو خالك أو خالتك) يحمل الصفة', 'Next step · cousins: not concerned in the first round; offered the awareness message only after their own parent (your aunt or uncle) is found to carry the trait') + '</span>' : '') + '<span><i class="k base"></i>' + L('للتوضيح فقط', 'For context only') + '</span></div>';
     var groups = '<div class="fam-groups">' + f.groups.map(function (g) {
-      return '<article class="fgroup"><span class="ic2">' + icon(g[0]) + '</span><div><b>' + L(g[1], g[2]) + '</b><p>' + L(g[3], g[4]) + '</p>' + (g[5] === 'book' ? '<button type="button" class="btn btn-sm" data-a="bookt" data-v="parents">' + icon('calendar') + L('احجزا فحصكما', 'Book your tests') + '</button>' : g[5] === 'none' ? '' : '<span class="chip ok">' + icon('letter') + L('تصلهم دعوة رسمية لفحص مجاني', 'They receive an official invitation for a free test') + '</span>') + '</div></article>';
+      var tag;
+      if (g[5] === 'book') tag = '<button type="button" class="btn btn-sm" data-a="bookt" data-v="parents">' + icon('calendar') + L('احجزا فحصكما', 'Book your tests') + '</button>';
+      else if (g[5] === 'none') tag = '';
+      else if (!on) tag = '<span class="chip">' + icon('letter') + L('رسالة التوعية متاحة بموافقتك', 'Awareness message available with your consent') + '</span>';
+      else if (choiceOf(g[6]) === 'none') tag = '<span class="chip">' + L('ليس الآن', 'Not now') + '</span>';
+      else tag = '<button type="button" class="chip ok" data-a="sel" data-v="' + g[6] + '">' + icon('letter') + (s.shared[g[6]] ? L('أرسلتها سمات', 'Sent by SIMAT') : L('رسالة التوعية مُعدّة', 'Awareness message prepared')) + '</button>';
+      return '<article class="fgroup"><span class="ic2">' + icon(g[0]) + '</span><div><b>' + L(g[1], g[2]) + '</b><p>' + L(g[3], g[4]) + '</p>' + tag + '</div></article>';
     }).join('') + '</div>';
+    var letters = on ? '<section class="panel" id="fam-letters"><h2>' + icon('letter') + L('رسائل التوعية للأقارب', 'Awareness messages to relatives') + '</h2>' + famStatus(false) +
+      '<div class="rel-list">' + letterRoles().map(relCard).join('') + '</div></section>' : '';
     var partner = f.partner && st.persona === 'single' ? '<section class="panel"><h2>' + icon('heart') + L('خطيبتك', 'Your fiancée') + '</h2><p class="sub">' + (cond().premarital
-        ? L('فحص ما قبل الزواج يشملكما معًا، ونتيجتها لهذه الحالة تصل ضمن الطلب نفسه. لا تحتاج إلى دعوتها.', 'The premarital screening covers you both, and her result for this condition comes from the same request. You do not need to invite her.')
-        : L('هذه الحالة لا يشملها فحص ما قبل الزواج. يمكنك دعوتها إلى فحص مجاني لها، ونتيجتها تصلها وحدها.', 'This condition is not part of the premarital screening. You can invite her to a free test for it, and the result goes to her alone.')) + '</p>' +
-      (cond().premarital ? '<p class="t-cap">' + L('إن ظهرت لديك يومًا صفة لحالة لا يشملها فحص ما قبل الزواج، يمكنك دعوتها إلى فحص تلك الحالة من هنا.', 'If you ever carry a trait for a condition the premarital screening does not cover, you can invite her to be tested for it from here.') + '</p>'
-        : '<div class="row"><button type="button" class="btn btn-sm" data-a="toast" data-v="invite">' + icon('letter') + L('أرسل لها دعوة للفحص', 'Send her a test invitation') + '</button></div>') + '</section>' : '';
+        ? L('الفحص قبل الزواج في ' + PROV_S[0] + ' يشملكما معًا، ونتيجتها لهذه الحالة تصل ضمن الطلب نفسه. لا حاجة إلى رسالة أو دعوة.', 'The premarital screening at ' + PROV_S[1] + ' covers you both, and her result for this condition comes from the same request. No letter or invitation is needed.')
+        : L('هذه الحالة لا يشملها الفحص قبل الزواج. يمكنك، إن أردت، أن تطلب من سمات إرسال رسالة التوعية إليها، ونتيجتها تكون لها وحدها.', 'This condition is not part of the premarital screening. If you wish, you can ask SIMAT to send her the awareness message; her result would be hers alone.')) + '</p>' +
+      (cond().premarital ? '<p class="t-cap">' + L('إن ظهرت لديك يومًا صفة لحالة لا يشملها الفحص قبل الزواج، يمكنك أن تطلب من سمات إرسال رسالة التوعية إليها من هنا.', 'If you ever carry a trait for a condition the premarital screening does not cover, you can ask SIMAT to send her the awareness message from here.') + '</p>'
+        : '<div class="row"><button type="button" class="btn btn-sm" data-a="toast" data-v="invite">' + icon('letter') + L('أرسل لها رسالة التوعية عبر سمات', 'Send her the awareness message through SIMAT') + '</button></div>') + '</section>' : '';
     return head('أسرتي', 'My family', 'الصفة الوراثية تنتقل في العائلة. هنا ترى من يهمّه الأمر من أقاربك، دون أسمائهم أو نتائجهم.', 'A genetic trait runs in families. Here you see which relatives it concerns, without their names or results.') +
       '<section class="panel">' + tiers + '</section>' +
-      '<section class="panel"><h2>' + icon('family') + L('من يُدعى إلى الفحص', 'Who is invited to be tested') + '</h2>' + groups +
-      '<div class="note-priv">' + icon('lock') + '<p>' + (st.persona === 'newborn' ? L('تُرسل الجهة الصحية الدعوات مباشرة. لا تذكر الدعوة اسميكما ولا اسم سارة. ولن تريا أسماء أقاربكما أو نتائجهم، كما لن يروا نتائجكما.', 'The health authority sends the invitations directly. They never mention your names or Sara’s. You will not see your relatives’ names or results, and they will not see yours.') : L('تُرسل الجهة الصحية الدعوات مباشرة. لا تذكر الدعوة اسمك، ولا أنك أجريت فحصًا. ولن ترى أسماء أقاربك أو نتائجهم، كما لن يروا نتيجتك.', 'The health authority sends the invitations directly. They never mention your name or that you were tested. You will not see your relatives’ names or results, and they will not see yours.')) + '</p></div>' +
-      '<div class="row"><button type="button" class="btn btn-sm" data-a="ask">' + icon('phone') + L('تريد أن تخبر أحدًا بنفسك؟ تحدّث مع مستشار', 'Want to tell someone yourself? Talk to a counsellor') + '</button></div></section>' + partner;
+      '<section class="panel"><h2>' + icon('family') + L('من يعنيه الأمر من أسرتك', 'Who in your family it concerns') + '</h2>' + groups +
+      '<div class="note-priv">' + icon('lock') + '<p>' + (st.persona === 'newborn' ? L('لا تتواصل المنشأة ولا سمات مع أقاربكما. رسالة التوعية لا تحمل اسمًا ولا نتيجة، وأنتما من يقرّر إرسالها. ولن تريا أسماء أقاربكما أو نتائجهم، كما لن يروا نتائجكما.', 'Neither the provider nor SIMAT contacts your relatives. The awareness message contains no name and no result; you decide whether to send it. You will not see your relatives’ names or results, and they will not see yours.') : L('لا تتواصل المنشأة ولا سمات مع أقاربك. رسالة التوعية لا تحمل اسمًا ولا نتيجة، وأنت من يقرّر إرسالها. ولن ترى أسماء أقاربك أو نتائجهم، كما لن يروا نتيجتك.', 'Neither the provider nor SIMAT contacts your relatives. The awareness message contains no name and no result; you decide whether to send it. You will not see your relatives’ names or results, and they will not see yours.')) + '</p></div>' +
+      '<div class="row"><button type="button" class="btn btn-sm" data-a="ask">' + icon('phone') + L('أسئلة عن إبلاغ أسرتك؟ تحدّث مع مستشار', 'Questions about telling your family? Talk to a counsellor') + '</button></div></section>' + famConsent() + letters + partner;
   }
 
   /* ---------- appointments ---------- */
   function vAppts() {
     var s = ps(), b = s.book, types = APPT_FOR[st.persona];
     if (isRel() && s.stage < 2) types = ['confirm'];
-    var form = '<div class="types" role="group" aria-label="Type">' + types.map(function (t) { var a = ATYPES[t]; return '<button type="button" data-a="btype" data-v="' + t + '" aria-pressed="' + (b.t === t) + '">' + icon(a.ic) + '<b>' + T(a.t) + '</b><small>' + T(a.d) + '</small></button>'; }).join('') + '</div>';
+    if (isRel() && !s.selfReg) return head('المواعيد', 'Appointments', 'سجّل بنفسك أولًا، ثم احجز فحصك في أي مختبر مرخّص تختاره.', 'Register yourself first, then book your test at any licensed laboratory you choose.') +
+      '<section class="panel"><p>' + L('لا يُسجَّل عنك شيء ما لم تسجّل بنفسك وبموافقتك.', 'Nothing about you is recorded until you register yourself, with your own consent.') + '</p><div class="row"><button type="button" class="btn btn-primary" data-a="go" data-v="home">' + icon('user') + L('سجّل بنفسك', 'Register yourself') + '</button></div></section>';
+    var form = '<div class="types" role="group" aria-label="' + AL('نوع الموعد', 'Appointment type') + '">' + types.map(function (t) { var a = ATYPES[t]; return '<button type="button" data-a="btype" data-v="' + t + '" aria-pressed="' + (b.t === t) + '">' + icon(a.ic) + '<b>' + T(a.t) + '</b><small>' + T(a.d) + '</small></button>'; }).join('') + '</div>';
     if (b.t) {
-      form += '<div class="stack-sm"><span class="t-small" style="font-weight:600">' + L('المكان', 'Where') + '</span><div class="seg" role="group">' + FAC.map(function (f, i) { return '<button type="button" data-a="bfac" data-v="' + i + '" aria-pressed="' + (b.f === i) + '">' + T(f) + '</button>'; }).join('') + '</div></div>' +
+      form += '<div class="stack-sm"><span class="t-small" style="font-weight:600">' + L('المكان', 'Where') + '</span><div class="seg" role="group">' + facFor(b.t).map(function (i) { return '<button type="button" data-a="bfac" data-v="' + i + '" aria-pressed="' + (b.f === i) + '">' + T(FAC[i]) + '</button>'; }).join('') + '</div></div>' +
         '<div class="stack-sm"><span class="t-small" style="font-weight:600">' + L('الموعد', 'When') + '</span><div class="slots" role="group">' + SLOTS.map(function (sl, i) { return '<button type="button" data-a="bslot" data-v="' + i + '" aria-pressed="' + (b.s === i) + '">' + L(sl[0], sl[1]) + '<small class="ltr">' + sl[2] + '</small></button>'; }).join('') + '</div></div>' +
-        '<div class="row"><button type="button" class="btn btn-primary" data-a="bconfirm"' + (b.s == null ? ' disabled' : '') + '>' + icon('check') + L('تأكيد الحجز عبر صحتي (محاكاة)', 'Confirm through Sehhaty (simulated)') + '</button></div>';
+        '<p class="t-small cost-note" id="cost-note">' + icon('alert') + (b.f === 3 ? L('يعرض المختبر الذي تختاره التكلفة وتغطية التأمين قبل الحجز.', 'The laboratory you choose shows the cost and insurance coverage before booking.') : L('تظهر التكلفة وتغطية التأمين قبل تأكيد الحجز.', 'Cost and insurance coverage are shown before you confirm.')) + '</p>' +
+        '<div class="row"><button type="button" class="btn btn-primary" data-a="bconfirm"' + (b.s == null ? ' disabled' : '') + '>' + icon('check') + (b.f === 3 ? L('تأكيد الحجز (محاكاة)', 'Confirm booking (simulated)') : L('تأكيد الحجز في نظام مواعيد ' + PROV_S[0] + ' (محاكاة)', 'Confirm in the ' + PROV_S[1] + ' appointment system (simulated)')) + '</button></div>';
     }
-    return head('المواعيد', 'Appointments', 'احجز الفحوص والاستشارات. الحجز يمر عبر صحتي في التشغيل الفعلي، وهنا هو محاكاة.', 'Book tests and counselling. In production booking runs through Sehhaty; here it is simulated.') +
-      '<section class="panel"><h2>' + icon('calendar') + L('مواعيدي القادمة', 'Upcoming') + '</h2>' + apptList(false) + '</section>' +
+    return head('المواعيد', 'Appointments', 'احجز الفحوص والاستشارات. يمر الحجز في التشغيل الفعلي عبر نظام مواعيد المنشأة، وهنا هو محاكاة.', 'Book tests and counselling. In production booking goes into the provider’s own appointment system; here it is simulated.') +
+      '<section class="panel"><h2>' + icon('calendar') + L('مواعيدي القادمة', 'My upcoming appointments') + '</h2>' + apptList(false) + '</section>' +
       '<section class="panel"><h2>' + icon('plus') + L('حجز موعد جديد', 'Book a new appointment') + '</h2>' + form + '</section>';
   }
 
@@ -661,10 +657,10 @@
   }
   function vDocs() {
     var s = ps(), c = cond(), out = '';
-    if (isRel()) out += '<section class="stack-sm"><h2 class="t-h3">' + L('الدعوة الرسمية', 'The official invitation') + '</h2>' + letter('co') + '</section>';
+    if (isRel()) out += '<section class="stack-sm" id="doc-famletter"><h2 class="t-h3">' + L('رسالة التوعية التي وصلتك', 'The awareness message you received') + '</h2>' + letter('relin') + '</section>';
     if (hasResult()) {
       out += '<section class="stack-sm"><h2 class="t-h3">' + L('ملخص النتيجة', 'Result summary') + '</h2><div class="doc">' + docHead('ملخص نتيجة الفحص', 'Screening result summary') +
-        '<dl class="kv"><dt>' + L('الاسم', 'Name') + '</dt><dd>' + T(per().me) + '</dd><dt>' + L('الحالة', 'Condition') + '</dt><dd>' + T(c.name) + '</dd><dt>' + L('النتيجة', 'Result') + '</dt><dd>' + T(c.trait) + ' · ' + L('حامل', 'carrier') + '</dd><dt>' + L('الدليل السريري', 'Rulebook') + '</dt><dd class="mono">' + c.rulebook + '</dd></dl>' +
+        '<dl class="kv"><dt>' + L('الاسم', 'Name') + '</dt><dd>' + T(per().me) + '</dd><dt>' + L('الحالة', 'Condition') + '</dt><dd>' + T(c.name) + '</dd><dt>' + L('النتيجة', 'Result') + '</dt><dd>' + T(c.trait) + ' · ' + L('حامل', 'carrier') + '</dd><dt>' + L('الدليل السريري', 'Rulebook') + '</dt><dd class="mono">' + c.rulebook + '</dd>' + (isRel() ? '' : '<dt>' + L('المختبر', 'Laboratory') + '</dt><dd>' + T(FAC[0]) + '</dd>') + '</dl>' +
         '<p class="t-small muted">' + L('هذا الملخص لا يحتوي على بيانات جينومية، فقط صفة الحمل.', 'This summary holds no genomic data, only carrier status.') + '</p></div></section>';
       out += '<section class="stack-sm"><h2 class="t-h3">' + L('ملخص جلسة الاستشارة', 'Counselling summary') + '</h2>' + (s.sess.done ? '<div class="doc">' + docHead('ملخص جلسة الاستشارة الوراثية', 'Genetic counselling summary') + summaryStatic() + '</div>' : '<div class="panel"><p class="empty">' + L('يتوفر بعد إنهاء جلسة الاستشارة.', 'Available after you finish the counselling session.') + '</p><div class="row"><button type="button" class="btn btn-sm" data-a="go" data-v="session">' + L('اذهب إلى الجلسة', 'Go to the session') + '</button></div></div>') + '</section>';
     }
@@ -673,30 +669,38 @@
   function summaryStatic() {
     var s = ps(), inf = { ready: ['فهمت، ومستعد للتفكير في قراري', 'Understands and feels ready to think about the decision'], some: ['فهم جزئي، ويرغب في الحديث مع مستشار', 'Partly understands; wants a counsellor'], time: ['يحتاج إلى وقت أكثر', 'Needs more time'] }[s.sess.informed];
     var pt = { carrier: ['حامل', 'carrier'], non: ['غير حامل', 'not a carrier'], unknown: ['غير معروف', 'unknown'] }[s.sess.partner];
-    return '<dl class="kv"><dt>' + L('حالة الطرف الآخر', 'Other parent') + '</dt><dd>' + T(pt) + '</dd><dt>' + L('مستوى الفهم (تقييم ذاتي)', 'Understanding (self-reported)') + '</dt><dd>' + T(inf) + '</dd><dt>' + L('القرار', 'Decision') + '</dt><dd>' + L('غير مسجّل · خاص بك', 'Not recorded · yours') + '</dd></dl>';
+    return '<dl class="kv"><dt>' + L('حالة الطرف الآخر', 'Other parent’s status') + '</dt><dd>' + T(pt) + '</dd><dt>' + L('مستوى الفهم (تقييم ذاتي)', 'Understanding (self-reported)') + '</dt><dd>' + T(inf) + '</dd><dt>' + L('القرار', 'Decision') + '</dt><dd>' + L('غير مسجّل · خاص بك', 'Not recorded · yours') + '</dd></dl>';
   }
 
   /* ---------- privacy ---------- */
   function vPrivacy() {
     var s = ps(), c = s.cons;
-    var row = function (k, a, e, sa, se) { return '<div class="c"><span class="tx"><b>' + L(a, e) + '</b><small>' + L(sa, se) + '</small></span><button type="button" class="toggle" role="switch" aria-checked="' + c[k] + '" data-a="cons" data-v="' + k + '" aria-label="' + esc(e) + '"></button></div>'; };
+    var row = function (k, a, e, sa, se) { return '<div class="c"><span class="tx"><b>' + L(a, e) + '</b><small>' + L(sa, se) + '</small></span><button type="button" class="toggle" role="switch" aria-checked="' + c[k] + '" data-a="cons" data-v="' + k + '" aria-label="' + esc(AL(a, e)) + '"></button></div>'; };
     var vis = [['أنت', 'You', 'نتيجتك، والجلسة، وخياراتك، ومواعيدك', 'Your result, session, choices and appointments'],
       ['مستشارك الوراثي', 'Your genetic counsellor', 'نتيجتك وتقييمك الذاتي للفهم، إن وافقت', 'Your result and self-reported understanding, if you consent'],
       ['طبيبك', 'Your physician', 'صفة الحمل فقط، إن وافقت', 'Carrier status only, if you consent'],
-      ['الجهة الصحية', 'Health authority', 'أرقام مُجمَّعة غير معرِّفة فقط', 'Aggregated, de-identified numbers only'],
-      ['أقاربك', 'Your relatives', 'لا شيء، إلا ما ترسله أنت', 'Nothing, unless you send it']];
+      ['موظفو الاستقبال في المنشأة', 'Provider front-desk staff', 'مواعيدك وأدوار الأسرة فقط، دون الحالة', 'Your appointments and family roles only, not the condition'],
+      ['إدارة الجودة في المنشأة', 'The provider’s quality team', 'مؤشرات جودة مُجمَّعة غير معرِّفة فقط', 'Aggregated, de-identified quality indicators only'],
+      ['أقاربك', 'Your relatives', 'لا شيء. رسالة التوعية لا تحمل اسمًا ولا نتيجة، ولا تُعدّ إلا بموافقتك المكتوبة، وأنت من يقرّر إرسالها', 'Nothing. An awareness message contains no name and no result, is prepared only with your written consent, and you decide whether to send it']];
     var req = function (k, a, e) { return s.reqs[k] ? '<span class="chip ok">' + icon('check') + L('سُجّل الطلب (محاكاة)', 'Request recorded (simulated)') + '</span>' : '<button type="button" class="btn btn-sm btn-danger" data-a="confirm" data-v="' + k + '">' + L(a, e) + '</button>'; };
-    var conf = s.confirm ? '<div class="confirm"><b>' + (s.confirm === 'delete' ? L('هل تريد حذف بياناتك؟', 'Delete your data?') : L('هل تريد سحب كل الموافقات؟', 'Withdraw all consents?')) + '</b><p class="t-small">' + L('في التشغيل الفعلي يُعالَج الطلب وفق نظام حماية البيانات الشخصية خلال [مدة تُحدد]. هنا لا يحدث شيء.', 'In production the request is handled under the PDPL within [period to be set]. Nothing happens here.') + '</p>' +
+    var conf = s.confirm ? '<div class="confirm"><b>' + (s.confirm === 'delete' ? L('هل تريد حذف بياناتك؟', 'Delete your data?') : L('هل تريد سحب كل الموافقات؟', 'Withdraw all consents?')) + '</b><p class="t-small">' + L('في التشغيل الفعلي تعالج المنشأة الطلب، بصفتها جهة التحكم بالبيانات، وفق نظام حماية البيانات الشخصية خلال [مدة تُحدد]. هنا لا يحدث شيء.', 'In production the provider, as data controller, handles the request under the PDPL within [period to be set]. Nothing happens here.') + '</p>' +
       '<div class="row"><button type="button" class="btn btn-sm btn-danger" data-a="doconfirm">' + L('نعم، تابع', 'Yes, continue') + '</button><button type="button" class="btn btn-sm" data-a="noconfirm">' + L('تراجع', 'Cancel') + '</button></div></div>' : '';
-    return head('الخصوصية والموافقات', 'Privacy & consent', 'أنت تتحكم في من يرى ماذا. نحفظ صفة الحمل فقط، والبيانات مستضافة داخل المملكة.', 'You control who sees what. We store carrier status only, and data stays inside Saudi Arabia.') +
+    return head('الخصوصية والموافقات', 'Privacy & consent', 'أنت تتحكم في من يرى ماذا. نحفظ صفة الحمل فقط، والمنصة مصمّمة لاستضافة البيانات داخل المملكة.', 'You control who sees what. We store carrier status only, and the platform is designed to host data inside Saudi Arabia.') +
+      '<section class="panel" id="priv-roles"><h2>' + icon('shield') + L('من المسؤول عن بياناتك', 'Who is responsible for your data') + '</h2><ul class="bp">' +
+      '<li>' + L('<b>' + T(PROV) + '</b> هي جهة التحكم بالبيانات: تُجري فحوصك وتملك ملفك.', '<b>' + T(PROV) + '</b> is the data controller: it runs your tests and holds your file.') + '</li>' +
+      '<li>' + L('ستكون سمات (تشغّلها Diploidy) جهة معالجة تعمل لحساب المنشأة بموجب اتفاقية معالجة بيانات، ومصمّمة لاستضافة البيانات داخل المملكة.', 'SIMAT (operated by Diploidy) will be a data processor working for the provider under a data-processing agreement, designed to host data inside Saudi Arabia.') + '</li>' +
+      '<li>' + L('البيانات الصحية والوراثية بيانات حساسة وفق نظام حماية البيانات الشخصية، فلا تُعالج إلا بموافقة صريحة مسجّلة يمكنك سحبها.', 'Health and genetic data are sensitive data under the Personal Data Protection Law, so they are processed only with explicit, recorded consent that you can withdraw.') + '</li>' +
+      '<li>' + L('لا يُفصح عن شيء يخصك لأسرتك إلا بموافقتك المكتوبة.', 'Nothing about you is disclosed to your family without your written consent.') + '</li>' +
+      '<li>' + L('لا تُباع بياناتك، ولا تُستخدم في التسويق، ورسالة التوعية لا تحمل أي عرض تجاري.', 'Your data is never sold or used for marketing, and the awareness message carries no commercial offer.') + '</li></ul></section>' +
       '<section class="panel"><h2>' + icon('sliders') + L('موافقاتك', 'Your consents') + '</h2><div class="cons">' +
       row('share', 'مشاركة صفة الحمل مع طبيبي', 'Share my carrier status with my physician', 'تساعد طبيبك عند أي حمل قادم', 'Helps your doctor in any future pregnancy') +
-      row('stats', 'إدراجي في إحصاءات وطنية مُجمَّعة غير معرِّفة', 'Include me in aggregated, de-identified national statistics', 'لا يظهر اسمك أو أي معرّف', 'Your name and identifiers never appear') +
+      row('stats', 'إدراجي في مؤشرات الجودة غير المعرِّفة لدى المنشأة', 'Include me in the provider’s de-identified quality indicators', 'أرقام مُجمَّعة، لا يظهر فيها اسمك أو أي معرّف', 'Aggregated numbers; your name and identifiers never appear') +
+      row('family', 'إبلاغ الأسرة (موافقة مكتوبة)', 'Family notification (written consent)', c.family ? 'رسائل التوعية وروابط الأسرة الخاصة مفعّلة. إيقافها يسحب الموافقة ويوقف الروابط.' : 'غير مفعّلة. لا تُعدّ أي رسالة للأسرة دون موافقتك.', c.family ? 'Awareness messages and private links are active. Switching off withdraws consent and stops the links.' : 'Off. No awareness message is prepared without your consent.') +
       row('remind', 'تذكيرات المواعيد', 'Appointment reminders', 'عبر الإشعارات والرسائل النصية (محاكاة)', 'Via notifications and SMS (simulated)') +
       row('contact', 'السماح للمستشار بالتواصل معي', 'Let a counsellor contact me', 'للمتابعة بعد الجلسة', 'For follow-up after the session') + '</div></section>' +
       '<section class="panel"><h2>' + icon('eye') + L('من يرى ماذا', 'Who sees what') + '</h2><div class="table-wrap"><table class="vis"><thead><tr><th>' + L('الطرف', 'Who') + '</th><th>' + L('ما يراه', 'What they see') + '</th></tr></thead><tbody>' +
       vis.map(function (v) { return '<tr><td><b>' + L(v[0], v[1]) + '</b></td><td>' + L(v[2], v[3]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-      '<ul class="bp"><li>' + L('نحفظ «حامل / غير حامل / غير معروف» فقط، ولا نحفظ بيانات جينومية خام.', 'We store “carrier / not a carrier / unknown” only, never raw genomic data.') + '</li><li>' + L('البيانات مستضافة داخل المملكة وفق نظام حماية البيانات الشخصية.', 'Data is hosted inside Saudi Arabia under the Personal Data Protection Law.') + '</li></ul></section>' +
+      '<ul class="bp"><li>' + L('نحفظ النتائج فقط («حامل / غير حامل / غير معروف»)، ولا نحفظ بيانات جينومية خام.', 'We store results only (“carrier / not a carrier / unknown”), never raw genomic data.') + '</li><li>' + L('صُمّمت المنصة لاستضافة البيانات داخل المملكة وفق نظام حماية البيانات الشخصية.', 'The platform is designed to host data inside Saudi Arabia under the Personal Data Protection Law.') + '</li></ul></section>' +
       '<section class="panel danger"><h2>' + icon('trash') + L('بياناتك', 'Your data') + '</h2><div class="row">' + req('withdraw', 'سحب كل الموافقات', 'Withdraw all consents') + req('delete', 'حذف بياناتي', 'Delete my data') + '</div>' + conf + '</section>';
   }
   function vMore() {
@@ -711,12 +715,12 @@
     var s = ps(), tab = st.sheetTab, body;
     if (!s.chat) s.chat = [['them', 'مرحبًا، أنا سلمى، مستشارة وراثية. كيف أساعدك اليوم؟', 'Hello, I am Salma, a genetic counsellor. How can I help today?']];
     if (tab === 'chat') body = '<div class="chat">' + s.chat.map(function (m) { return '<div class="msg ' + m[0] + '">' + (m[0] === 'me' ? esc(m[1]) : L(m[1], m[2])) + '</div>'; }).join('') + '</div>' +
-      '<form class="chat-in" data-a="chatform"><label class="sr-only" for="chatin">Message</label><input id="chatin" autocomplete="off" value="' + esc(s.chatDraft) + '" data-ph-ar="اكتب سؤالك…" data-ph-en="Type your question…"><button type="submit" class="btn btn-sm btn-primary">' + icon('send') + '</button></form>' +
+      '<form class="chat-in" data-a="chatform"><label class="sr-only" for="chatin">' + L('الرسالة', 'Message') + '</label><input id="chatin" autocomplete="off" value="' + esc(s.chatDraft) + '" data-ph-ar="اكتب سؤالك…" data-ph-en="Type your question…"><button type="submit" class="btn btn-sm btn-primary">' + icon('send') + '</button></form>' +
       '<p class="t-cap">' + L('محادثة محاكاة. الردود مكتوبة مسبقًا للعرض.', 'Simulated chat. Replies are scripted for the demo.') + '</p>';
-    else if (tab === 'call') body = '<div class="stack-sm"><p>' + L('اتصل بمركز الاستشارة الوراثية:', 'Call the genetic counselling centre:') + '</p><p class="t-h3 ltr">[' + L('رقم المركز', 'centre number') + ']</p><p class="t-cap">' + L('الرقم يُحدد عند التشغيل الفعلي. أوقات العمل: [تُحدد].', 'The number is set at launch. Hours: [to be set].') + '</p></div>';
-    else body = '<div class="stack-sm"><p>' + L('موعد مرئي مع مستشار عبر مستشفى صحة الافتراضي.', 'A video appointment with a counsellor through Seha Virtual Hospital.') + '</p><div class="row"><button type="button" class="btn btn-primary" data-a="video">' + icon('video') + L('اطلب موعدًا مرئيًا (محاكاة)', 'Request a video slot (simulated)') + '</button></div></div>';
+    else if (tab === 'call') body = '<div class="stack-sm"><p>' + L('اتصل بخط رعاية المرضى في ' + PROV_S[0] + ':', 'Call the ' + PROV_S[1] + ' patient-care line:') + '</p><p class="t-h3 ltr">[' + L('رقم الخط', 'line number') + ']</p><p class="t-cap">' + L('الرقم يُحدد عند التشغيل الفعلي. أوقات العمل: [تُحدد].', 'The number is set at launch. Hours: [to be set].') + '</p></div>';
+    else body = '<div class="stack-sm"><p>' + L('موعد مرئي مع مستشار عبر عيادة الاستشارة عن بُعد في ' + PROV_S[0] + '.', 'A video appointment with a counsellor through the ' + PROV_S[1] + ' tele-clinic.') + '</p><div class="row"><button type="button" class="btn btn-primary" data-a="video">' + icon('video') + L('اطلب موعدًا مرئيًا (محاكاة)', 'Request a video slot (simulated)') + '</button></div></div>';
     var tb = function (k, ic, a, e) { return '<button type="button" role="tab" aria-selected="' + (tab === k) + '" data-a="stab" data-v="' + k + '">' + icon(ic) + L(a, e) + '</button>'; };
-    return '<div class="scrim" data-a="closebg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="sh"><h2 id="sh-t">' + L('تحدّث مع مستشار وراثي', 'Talk to a genetic counsellor') + '</h2><button type="button" data-a="close" data-aria-ar="إغلاق" data-aria-en="Close" aria-label="Close">' + icon('x') + '</button></div>' +
+    return '<div class="scrim" data-a="closebg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="sh"><h2 id="sh-t">' + L('تحدّث مع مستشار وراثي', 'Talk to a genetic counsellor') + '</h2><button type="button" data-a="close" data-aria-ar="إغلاق" data-aria-en="Close" aria-label="' + AL('إغلاق', 'Close') + '">' + icon('x') + '</button></div>' +
       '<div class="tabs" role="tablist">' + tb('chat', 'chat', 'محادثة', 'Chat') + tb('call', 'phone', 'اتصال', 'Call') + tb('video', 'video', 'مرئي', 'Video') + '</div><div class="sb">' + body + '</div></div></div>';
   }
 
@@ -754,13 +758,14 @@
       case 'pickp': st.persona = v; render(); break;
       case 'nafath': st.nafath = 1; render(); break;
       case 'nafathback': st.nafath = 0; render(); break;
+      case 'otpalt': st.nafath = 2; render(); break;
       case 'approve': st.signed = true; st.nafath = 0; st.view = 'home'; S.toast(L('تم الدخول (محاكاة)', 'Signed in (simulated)')); render(); window.scrollTo({ top: 0, behavior: 'instant' }); break;
       case 'signout': st.signed = false; st.sheet = null; render(); window.scrollTo({ top: 0, behavior: 'instant' }); break;
       case 'reset': reset(); S.toast(L('أُعيد ضبط النموذج', 'Demo reset'), 'refresh'); render(); window.scrollTo({ top: 0, behavior: 'instant' }); break;
       case 'ask': st.sheet = true; st.sheetTab = 'chat'; render(); focusSel = null; var c = app.querySelector('.sheet .sh button'); if (c) c.focus(); break;
       case 'close': st.sheet = null; render(); break;
       case 'stab': st.sheetTab = v; render(); break;
-      case 'video': S.toast(L('سُجّل طلب الموعد المرئي (محاكاة)', 'Video slot requested (simulated)')); break;
+      case 'video': try { localStorage.setItem('simat-tele-req', JSON.stringify({ at: Date.now(), ar: 'مستفيد من البوابة (' + ({ single: 'يوسف', couple: 'يوسف وريم', newborn: 'هند وفيصل', relative: 'عبدالله' }[st.persona] || '') + ')', en: 'Portal user (' + ({ single: 'Yousef', couple: 'Yousef and Reem', newborn: 'Hind and Faisal', relative: 'Abdullah' }[st.persona] || '') + ')' })); } catch (e) {} S.toast(L('سُجّل طلب الموعد المرئي، ويظهر في طابور عيادة الاستشارة عن بُعد (محاكاة)', 'Video slot requested; it appears in the tele-clinic queue (simulated)')); break;
       case 'step': s.sess.step = +v; render(); var p = app.querySelector('.stepper .cur'); if (p) p.focus({ preventScroll: true }); app.querySelector('.panel').scrollIntoView({ block: 'start' }); break;
       case 'partner': s.sess.partner = v; render(); break;
       case 'q': s.sess.q = s.sess.q === v ? null : v; render(); break;
@@ -769,20 +774,31 @@
       case 'bookt': bookType(v); break;
       case 'sel': s.sel = v; render(); var rc = document.getElementById('rel-' + v); if (rc) rc.scrollIntoView({ behavior: 'smooth', block: 'center' }); break;
       case 'method': var parts = v.split(':'); s.choices[parts[0]] = parts[1]; s.sel = parts[0]; render();
-        if (parts[1] !== 'none') S.toast(parts[1] === 'official' ? L('أُعدّت الدعوة · لا يُرسل شيء في النموذج', 'Invitation prepared · nothing is sent in the demo') : L('أُعدّت مسودة رسالتك', 'Your draft is ready'), 'check'); break;
-      case 'copy': var t = app.querySelector('#dr-' + v + '-' + S.lang()); if (t) { var txt = t.value; var done = function () { S.toast(L('نُسخت الرسالة', 'Message copied'), 'copy'); };
-        try { navigator.clipboard.writeText(txt).then(done, function () { t.select(); done(); }); } catch (er) { t.select(); done(); } } break;
-      case 'wa': S.toast(L('محاكاة: في التشغيل الفعلي يفتح واتساب برسالتك، وأنت من يضغط إرسال', 'Simulated: in production WhatsApp opens with your message, and you press send'), 'send'); break;
+        if (parts[1] !== 'none') S.toast(parts[1] === 'general' ? L('رسالة التوعية جاهزة · بلا اسمك ولا الحالة', 'Awareness message ready · names neither you nor the condition') : L('أُعدّت مسودة رسالتك', 'Your draft is ready'), 'check'); break;
+      case 'copy': var t = app.querySelector('#dr-' + v + '-' + S.lang()); if (t) { var txt = t.value + '\n' + linkUrl(v); var done = function () { s.shared[v] = true; render(); S.toast(L('نُسخت الرسالة', 'Message copied'), 'copy'); };
+        try { navigator.clipboard.writeText(txt).then(done, done); } catch (er) { done(); } } break;
+      case 'copylink': var lk = linkUrl(v), dl = function () { s.shared[v] = true; render(); S.toast(L('نُسخ الرابط الخاص', 'Private link copied'), 'copy'); };
+        try { navigator.clipboard.writeText(lk).then(dl, dl); } catch (er) { dl(); } break;
+      case 'wa': if (v) { s.shared[v] = true; render(); } S.toast(L('محاكاة: في التشغيل الفعلي يفتح واتساب بالرسالة والرابط، وأنت من يضغط إرسال', 'Simulated: in production WhatsApp opens with the letter and link, and you press send'), 'send'); break;
+      case 'sms': s.shared[v] = true; render(); S.toast(L('محاكاة: يفتح تطبيق الرسائل بالرسالة والرابط، وأنت من يضغط إرسال', 'Simulated: your messages app opens with the letter and link, and you press send'), 'message'); break;
+      case 'print': s.shared[v] = true; render(); S.toast(L('محاكاة: تُنزَّل الرسالة ملف PDF لتطبعها أو تسلّمها بيدك', 'Simulated: the letter downloads as a PDF to print or hand over'), 'download'); break;
+      case 'simatsend': var pin = app.querySelector('#ph-' + v); if (pin && !/^\s*0?5\d[\d\s]{6,}$/.test(pin.value)) { S.toast(L('أدخل رقم جوال سعوديًا يبدأ بـ 05', 'Enter a Saudi mobile number starting 05'), 'alert'); if (pin) pin.focus(); break; }
+        s.shared[v] = true; render(); S.toast(L('محاكاة: ترسل سمات رسالة التوعية إلى هذا الرقم، ويُستخدم الرقم للإرسال فقط. لا يُرسل شيء في هذا النموذج.', 'Simulated: SIMAT sends the awareness message to this number, which is used for sending only. Nothing is sent in this demo.'), 'send'); break;
+      case 'regcount': s.regShown = true; render(); break;
+      case 'famconsent': s.cons.family = true; S.toast(L('سُجّلت موافقتك المكتوبة (محاكاة) · أُعدّت رسائل التوعية', 'Written consent recorded (simulated) · awareness messages prepared'), 'check'); render(); break;
+      case 'selfreg': s.selfReg = true; S.toast(L('وافقت بنفسك (محاكاة) · ملفك خاص بك', 'You consented yourself (simulated) · your file is your own'), 'check'); render(); break;
+      case 'toast': S.toast(L('محاكاة: تُدخل رقمها فترسل لها سمات رسالة التوعية. لا يُرسل شيء في هذا النموذج.', 'Simulated: you enter her number and SIMAT sends her the awareness message. Nothing is sent in this demo.'), 'letter'); break;
       case 'btype': s.book.t = v; s.book.s = null; s.book.f = v === 'counsel' || v === 'couple' ? 2 : 0; render(); break;
       case 'bfac': s.book.f = +v; render(); break;
       case 'bslot': s.book.s = +v; render(); break;
       case 'bconfirm': if (s.book.s == null) return; s.appts.push({ t: s.book.t, f: s.book.f, s: s.book.s, rem: true });
         if (s.book.t === 'confirm' && s.stage === 0) s.stage = 1;
-        s.book = { t: null, f: 0, s: null }; S.toast(L('تم الحجز عبر صحتي (محاكاة)', 'Booked through Sehhaty (simulated)'), 'calendar'); render(); break;
+        var bf = s.book.f; s.book = { t: null, f: 0, s: null }; S.toast(bf === 3 ? L('تم الحجز (محاكاة)', 'Booked (simulated)') : L('تم الحجز في نظام مواعيد ' + PROV_S[0] + ' (محاكاة)', 'Booked in the ' + PROV_S[1] + ' appointment system (simulated)'), 'calendar'); render(); break;
       case 'rem': s.appts[+v].rem = !s.appts[+v].rem; render(); break;
       case 'cancel': s.appts.splice(+v, 1); S.toast(L('أُلغي الموعد', 'Appointment cancelled'), 'x'); render(); break;
       case 'advance': if (s.stage === 1) { s.stage = 2; S.toast(L('بعد 18 يومًا: نتيجتك جاهزة، وهي لك وحدك', '18 days later: your result is ready, and it is yours alone'), 'report'); go('result'); } break;
-      case 'cons': s.cons[v] = !s.cons[v]; render(); break;
+      case 'cons': if (v === 'family' && !s.cons.family) { go('family'); break; }
+        s.cons[v] = !s.cons[v]; if (v === 'family') S.toast(L('سُحبت موافقتك على إبلاغ الأسرة · توقفت روابط الأسرة الخاصة (محاكاة)', 'Family-notification consent withdrawn · private links stopped (simulated)'), 'check'); render(); break;
       case 'confirm': s.confirm = v; render(); break;
       case 'noconfirm': s.confirm = null; render(); break;
       case 'doconfirm': s.reqs[s.confirm] = true; if (s.confirm === 'withdraw') Object.keys(s.cons).forEach(function (k) { s.cons[k] = false; }); s.confirm = null; S.toast(L('سُجّل الطلب (محاكاة)', 'Request recorded (simulated)')); render(); break;
@@ -800,7 +816,7 @@
     if (t.matches('textarea[data-a="draft"]')) { var p = t.getAttribute('data-v').split(':'), s = ps(); var d = (s.drafts[p[0]] || defaultDraft(p[0])).slice(); d[+p[1]] = t.value; s.drafts[p[0]] = d; }
     if (t.id === 'chatin') ps().chatDraft = t.value;
   });
-  var REPLIES = [['شكرًا لسؤالك. سأراجع نتيجتك وأعود إليك خلال دقائق.', 'Thank you. I will look at your result and get back to you in a few minutes.'], ['سؤال مهم. يمكننا مناقشته بالتفصيل في موعد مرئي إن أحببت.', 'Good question. We can go through it in detail in a video appointment if you like.']];
+  var REPLIES = [['شكرًا لسؤالك. سأراجع نتيجتك وأعود إليك خلال دقائق.', 'Thank you for your question. I will look at your result and get back to you in a few minutes.'], ['سؤال مهم. يمكننا مناقشته بالتفصيل في موعد مرئي إن أحببت.', 'Good question. We can go through it in detail in a video appointment if you like.']];
   app.addEventListener('submit', function (e) {
     if (!e.target.matches('form[data-a="chatform"]')) return;
     e.preventDefault(); var s = ps(), v = (s.chatDraft || '').trim(); if (!v) return;
@@ -811,6 +827,6 @@
 
   var h = (location.hash || '').replace('#', '');
   if (VIEWS[h]) st.view = h;
-  window.__portal = { st: function () { return st; }, render: render };
+  window.__portal = { st: function () { return st; }, render: render, nafathSignin: NAFATH_SIGNIN };
   render();
 })();

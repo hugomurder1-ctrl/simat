@@ -1,0 +1,77 @@
+{
+  "id": "g6pd-deficiency",
+  "code": "C-90",
+  "status": "demo",
+  "version": "0.1.0",
+  "names": {
+    "ar": "نقص إنزيم G6PD",
+    "en": "G6PD deficiency"
+  },
+  "gene": "G6PD",
+  "inheritance": "XLR",
+  "proband_statuses": [
+    "carrier",
+    "affected"
+  ],
+  "penetrance": {
+    "en": "Males with the variant are deficient. Females with one variant range from no signs to deficiency, because of X-inactivation.",
+    "ar": "الذكور الحاملون للمتغيّر لديهم النقص. الإناث الحاملات لمتغيّر واحد يتراوحن بين انعدام الأعراض والنقص، بسبب تعطيل الكروموسوم X."
+  },
+  "de_novo_note": {
+    "en": "The engine assumes the variant was inherited. New variants are reported; the rate was not verified.",
+    "ar": "يفترض المحرّك أن المتغيّر موروث. وردت حالات متغيّر جديد، والنسبة غير موثّقة هنا."
+  },
+  "in_premarital_screening": false,
+  "min_age_to_invite": 18,
+  "min_age_note": {
+    "en": "Demo value.",
+    "ar": "قيمة للعرض فقط."
+  },
+  "cascade_cutoff": 0.25,
+  "cutoff_note": {
+    "en": "Demo value.",
+    "ar": "قيمة للعرض فقط."
+  },
+  "counselling_required": true,
+  "assume_unaffected_male_ancestors": false,
+  "demo_note": {
+    "en": "Demo record, not clinically reviewed. It exists only to show that the same engine handles an X-linked condition without new code.",
+    "ar": "سجلّ للعرض فقط، غير مراجَع سريريًا. وُضع لإثبات أن المحرّك نفسه يتعامل مع حالة مرتبطة بالكروموسوم X دون أي شيفرة جديدة."
+  },
+  "sources": [
+    {
+      "id": "MLP-G6PD",
+      "title": "MedlinePlus Genetics. Glucose-6-phosphate dehydrogenase deficiency. US National Library of Medicine",
+      "url": "https://medlineplus.gov/genetics/condition/glucose-6-phosphate-dehydrogenase-deficiency",
+      "accessed": "2026-11-24",
+      "read": "page text",
+      "supports": "X-linked; fathers cannot pass X-linked traits to their sons; females with one altered copy may or may not have signs"
+    },
+    {
+      "id": "STATPEARLS-G6PD",
+      "title": "Glucose-6-Phosphate Dehydrogenase Deficiency. StatPearls [Internet]. NBK470315",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK470315/",
+      "accessed": "2026-11-24",
+      "read": "opening section",
+      "supports": "G6PD gene on the X chromosome (Xq28)"
+    },
+    {
+      "id": "ESHG-CASCADE-2025",
+      "title": "de Wert G, van El CG, Clarke A, et al. Cascade counselling and testing. Recommendations of the European Society of Human Genetics. Eur J Hum Genet. 2025",
+      "url": "https://doi.org/10.1038/s41431-025-01945-3",
+      "accessed": "2026-11-24",
+      "read": "abstract and opening section",
+      "supports": "stepwise cascade; no direct contact by default; counselling before testing"
+    },
+    {
+      "id": "CDC-CASCADE",
+      "title": "US Centers for Disease Control and Prevention. About Cascade Testing",
+      "url": "https://www.cdc.gov/cascade-testing/about/index.html",
+      "accessed": "2026-11-24",
+      "read": "page text",
+      "supports": "closest relatives first; testing moves outward by who carries the change; only the side of the family that carries it"
+    }
+  ],
+  "reviewed_by": "",
+  "reviewed_on": ""
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIMAT · Assistant</title>
+<meta name="simat-title-ar" content="سمات · المساعد">
+<meta name="simat-title-en" content="SIMAT · Assistant">
+<link rel="icon" href="assets/logo/simat-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/tour.css">
+<link rel="stylesheet" href="css/assistant.css">
+<style>
+  [hidden] { display: none !important; }
+  .sa-page { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+  .sa-intro { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; margin: 0 0 18px; }
+  .sa-intro h1 { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.3; }
+  .sa-intro p { margin: 0; color: var(--ink-muted); font-size: 15px; max-width: 620px; }
+  @media (max-width: 860px) { .sa-page { padding: 12px; } .sa-intro { display: none; } }
+</style>
+</head>
+<body data-theme="light">
+<div id="site-header" data-page="assistant.html"></div>
+<main id="main" class="sa-page">
+  <div class="sa-intro">
+    <h1><span data-l lang="ar">مساعد سمات</span><span data-l lang="en">SIMAT assistant</span></h1>
+    <p><span data-l lang="ar">محادثة تشرح نتيجة الفحص الوراثي خطوة بخطوة. اسأل بكلماتك، وإن لم توجد إجابة مكتوبة يُحوَّل سؤالك إلى مستشار وراثي.</span><span data-l lang="en">A conversation that explains a genetic test result step by step. Ask in your own words; if there is no written answer, your question goes to a genetic counsellor.</span></p>
+  </div>
+  <div id="assistant"></div>
+</main>
+<footer id="site-footer"></footer>
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+<script src="js/tour-steps.js"></script>
+<script src="js/tour-engine.js"></script>
+<script src="js/assistant.js"></script>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    window.__assistant = SIMAT_ASSISTANT.mount(document.getElementById('assistant'), {
+      persona: q.get('persona') || null, cond: q.get('cond') || null, fresh: q.has('fresh'), instant: q.has('instant')
+    });
+  })();
+</script>
+</body>
+</html>

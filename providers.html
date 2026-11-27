@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIMAT · For healthcare providers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="simat-title-ar" content="سمات · للمنشآت الصحية">
+<meta name="simat-title-en" content="SIMAT · For healthcare providers">
+<link rel="icon" href="assets/logo/simat-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/tour.css">
+<style>
+  [hidden] { display: none !important; }
+  .page-hero .wrap > * { max-width: 760px; }
+  .page-hero h1 { color: #fff; }
+  .page-hero .art.tall { width: min(190px, 16vw); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid #FFFFFF4D; color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .chip:hover { background: #FFFFFF14; }
+  .chip svg { width: 16px; height: 16px; }
+  .band .split .art-side { justify-self: center; width: min(420px, 100%); }
+  .cta-band .wrap { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; }
+  .cta-band h2 { color: #fff; max-width: 640px; }
+  .sim-note { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-muted); }
+  .sim-note svg { width: 15px; height: 15px; }
+
+
+  .gains { gap: 20px; }
+  .gain { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+  .gain-top { display: flex; gap: 14px; align-items: center; }
+  .gain-top .ic { flex: none; }
+  .gain h3 { font-size: 21px; margin: 0; }
+  .gain .muted { font-size: 16px; line-height: 1.8; margin: 0; }
+  .gain-tools { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+  .gain-lbl { font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+  .gain-tools ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .gain-tools li { font-size: 13.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: var(--surface-sunken); color: var(--ink); }
+  .feat { padding: 24px; gap: 10px; }
+  .feat h3 { font-size: 18px; }
+  :root[data-lang="ar"] .feat h3 { font-size: 19px; }
+  .feat p { font-size: 15px; }
+  .ind-list { display: grid; gap: 0; border-top: 1px solid #FFFFFF24; }
+  .ind { display: grid; grid-template-columns: 56px minmax(0, 1.1fr) minmax(0, 1.4fr); gap: 20px; padding: 22px 0; border-bottom: 1px solid #FFFFFF24; align-items: start; }
+  .ind .hex { --hex: 44px; }
+  .ind h3 { color: #fff; font-size: 19px; }
+  .ind p { color: #C9D6C4; }
+  @media (max-width: 760px) { .ind { grid-template-columns: 44px minmax(0, 1fr); } .ind p { grid-column: 2; } }
+  .preview { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--elevation-3); overflow: hidden; color: var(--ink); text-decoration: none; display: block; transition: transform .2s, box-shadow .2s; }
+  .preview:hover { transform: translateY(-3px); }
+  .preview .bar { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 12px 18px; background: #0A2700; color: #fff; font-size: 14px; font-weight: 600; }
+  .preview .bar .tag { border-color: #FFFFFF59; color: #DCE6D8; }
+  .preview .in { padding: 22px; display: grid; gap: 18px; }
+  .funnel { display: grid; gap: 8px; }
+  .funnel .f { display: grid; grid-template-columns: minmax(0, 150px) 1fr; gap: 12px; align-items: center; font-size: 14px; }
+  .funnel .f b { height: 22px; border-radius: 4px; background: var(--genome-green); display: block; }
+  .funnel .f:nth-child(2) b { background: #2F4B25; } .funnel .f:nth-child(3) b { background: var(--teal-ink); } .funnel .f:nth-child(4) b { background: var(--gold-mark); }
+  .hexmap { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 320px; }
+  .hexmap span { aspect-ratio: 1 / 1.1547; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--surface-sunken); }
+  .hexmap span.a { background: var(--teal-ink); opacity: .55; } .hexmap span.b { background: var(--genome-green); opacity: .8; } .hexmap span.c { background: var(--gold-mark); opacity: .7; }
+  .types .ind h3 small { display: block; color: var(--strand-gold); font-size: 14px; font-weight: 600; margin-top: 4px; }
+  .legal-list li + li { margin-top: 6px; }
+</style>
+</head>
+<body data-theme="light">
+<body data-theme="light">
+<div id="site-header" data-page="providers.html"></div>
+<main id="main">
+<section class="page-hero" data-theme="dark">
+  <img class="art" src="assets/img/roof.webp" alt="" aria-hidden="true">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="مسار التنقل" data-aria-ar="مسار التنقل" data-aria-en="Breadcrumb"><a href="index.html"><span data-l lang="ar">الرئيسية</span><span data-l lang="en">Home</span></a><span aria-hidden="true">/</span><span><span data-l lang="ar">للمنشآت الصحية</span><span data-l lang="en">Healthcare providers</span></span></nav>
+    <span class="kicker"><span data-l lang="ar">للمنشآت الصحية</span><span data-l lang="en">For healthcare providers</span></span>
+    <h1 class="t-h1 baseline"><span data-l lang="ar">مسارٌ لما بعد النتيجة، داخل المنشأة نفسها</span><span data-l lang="en">A pathway for what follows the result, inside the provider itself</span></h1>
+    <p class="t-lead"><span data-l lang="ar">سمات منصة للاستشارة الوراثية ومتابعة الأسرة لدى المنشآت الصحية الخاصة: المستشفيات ومجموعاتها والمختبرات الطبية، والتجمّعات الصحية في مرحلة لاحقة. تشغّلها المنشأة المتعاقدة لمرضاها، فتصل نتيجة الفحص من مختبرها إلى المريض مشروحةً بعد اعتماد المختص، ثم إلى الاستشارة، ثم إلى أقاربه برسالة توعية إن شاء هو.</span><span data-l lang="en">SIMAT is a genetic counselling and family follow-up platform for private healthcare providers: hospitals, hospital groups and medical laboratories, with health clusters in a later phase. The contracted provider runs it for its own patients, so a result travels from its laboratory to the patient with an explanation the specialist has approved, then to counselling, then to his relatives as an awareness message if he so chooses.</span></p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker"><span data-l lang="ar">ما تقدّمه سمات للمنشأة</span><span data-l lang="en">What SIMAT gives the provider</span></span>
+      <h2 class="t-h1"><span data-l lang="ar">أربع قدرات على مسار واحد</span><span data-l lang="en">Four capabilities on one pathway</span></h2>
+      <p class="t-lead"><span data-l lang="ar">شرح النتائج، والاستشارة وعيادة الاستشارة عن بُعد، ورسالة التوعية للأقارب، ومؤشرات الجودة.</span><span data-l lang="en">Explaining results, counselling and the tele-clinic, the awareness message to relatives, and quality indicators.</span></p>
+    </div>
+    <div class="grid-2 gains"><article class="card gain"><div class="gain-top"><span class="ic"><i data-icon="sample"></i></span><h3><span data-l lang="ar">نتائج مختبر المنشأة مشروحة لمرضاها</span><span data-l lang="en">Results from the provider’s lab, explained to its patients</span></h3></div><p class="muted"><span data-l lang="ar">تصل نتيجة الفحص الوراثي لحالة مُدرجة في سمات من نظام مختبر المنشأة إلى بوابة المستفيد، مشروحةً بلغة واضحة بعد اعتماد المختص: فحص قبل الزواج أُجري فيها، أو فحص مولودٍ وُلد فيها، أو فحص تشخيصي، أو فحص لحمل الصفة.</span><span data-l lang="en">A genetic test result for a condition SIMAT covers flows from the provider’s laboratory system to My SIMAT (patient portal), explained in plain language once the specialist approves it: premarital screening performed there, newborn screening of babies born there, diagnostic tests and carrier tests.</span></p><div class="gain-tools"><span class="gain-lbl"><span data-l lang="ar">في لوحة المنشأة</span><span data-l lang="en">In the provider console</span></span><ul><li><span data-l lang="ar">ربط نظام المختبر (LIS/HIS)</span><span data-l lang="en">Laboratory system link (LIS/HIS)</span></li><li><span data-l lang="ar">أدلة سريرية لكل حالة</span><span data-l lang="en">A clinical rulebook per condition</span></li></ul></div></article><article class="card gain"><div class="gain-top"><span class="ic"><i data-icon="chat"></i></span><h3><span data-l lang="ar">الاستشارة وعيادة الاستشارة عن بُعد</span><span data-l lang="en">Counselling and the tele-clinic</span></h3></div><p class="muted"><span data-l lang="ar">جلسة استشارة وراثية منظّمة وغير توجيهية بالعربية، ومستشار بشري متاح في كل خطوة، في عيادة المنشأة أو عبر عيادة الاستشارة عن بُعد في سمات. والمواعيد في نظام المنشأة، والوصفات في نظامها الإلكتروني للوصفات.</span><span data-l lang="en">A structured, non-directive genetic counselling session in Arabic, with a human counsellor available at every step, in the provider’s clinic or through the SIMAT tele-clinic. Appointments sit in the provider’s booking system and prescriptions in its e-prescription system.</span></p><div class="gain-tools"><span class="gain-lbl"><span data-l lang="ar">في لوحة المنشأة</span><span data-l lang="en">In the provider console</span></span><ul><li><span data-l lang="ar">قائمة فرز الاستشارة</span><span data-l lang="en">Counselling triage queue</span></li><li><span data-l lang="ar">سعة المستشارين ومدد الاستجابة</span><span data-l lang="en">Counsellor capacity and response times</span></li></ul></div></article><article class="card gain"><div class="gain-top"><span class="ic"><i data-icon="family"></i></span><h3><span data-l lang="ar">رسالة التوعية بموافقة المريض</span><span data-l lang="en">The awareness message, on the patient’s consent</span></h3></div><p class="muted"><span data-l lang="ar">بعد الاستشارة، وبموافقة المريض المكتوبة، يُدخل المريض أرقام أقاربه المعنيّين حسب صلة القرابة في بوابته، فترسل لهم سمات رسالة توعية بالفحص لا تذكر اسمه ولا الحالة ولا عرضًا تجاريًا. لا يجمع موظفو المنشأة أي رقم، وتُستخدم الأرقام للإرسال فقط. ومن يقبل من الأقارب يفتح رابطه الخاص ويوافق بنفسه قبل أن يُنشأ له سجل. (الإرسال محاكاة في النموذج، وأساسه النظامي لمنشأة خاصة قيد المراجعة القانونية.)</span><span data-l lang="en">After counselling, and with the patient’s written consent, the patient enters the numbers of the relatives concerned, by family role, in his portal, and SIMAT sends each a screening-awareness message that names neither him nor the condition and carries no commercial offer. Provider staff never collect a number, and numbers are used for sending only. A relative who accepts opens a private link and gives his own consent before any record is created. (Sending is simulated in the demo; its legal basis for a private provider is under legal review.)</span></p><div class="gain-tools"><span class="gain-lbl"><span data-l lang="ar">في لوحة المنشأة</span><span data-l lang="en">In the provider console</span></span><ul><li><span data-l lang="ar">شجرة أدوار بلا أسماء</span><span data-l lang="en">A roles-only family tree</span></li><li><span data-l lang="ar">علامة «سجّل ورُبط» بموافقة الطرفين</span><span data-l lang="en">“Registered and linked” marker, with both parties’ consent</span></li></ul></div></article><article class="card gain"><div class="gain-top"><span class="ic"><i data-icon="chart"></i></span><h3><span data-l lang="ar">مؤشرات جودة غير معرِّفة</span><span data-l lang="en">De-identified quality indicators</span></h3></div><p class="muted"><span data-l lang="ar">مؤشرات مُجمَّعة غير معرِّفة لما بعد النتيجة لدى المنشأة نفسها، أبرزها نسبة الأقارب الذين وافقوا بأنفسهم وفُحصوا خلال 90 يومًا من النتيجة الأولى، ومعدل القرار المستنير، والزمن من النتيجة إلى الاستشارة.</span><span data-l lang="en">Aggregated, de-identified indicators of what follows the result at the provider itself. The headline measure is relatives who consented themselves and were tested within 90 days of the first result, alongside the informed-decision rate and time from result to counselling.</span></p><div class="gain-tools"><span class="gain-lbl"><span data-l lang="ar">في لوحة المنشأة</span><span data-l lang="en">In the provider console</span></span><ul><li><span data-l lang="ar">مؤشرات المنشأة</span><span data-l lang="en">Provider indicators</span></li><li><span data-l lang="ar">سجل الوصول والموافقات</span><span data-l lang="en">Access and consent log</span></li></ul></div></article></div>
+  </div>
+</section>
+
+<section class="band" data-theme="dark">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker"><span data-l lang="ar">حسب نوع المنشأة</span><span data-l lang="en">By provider type</span></span>
+      <h2 class="t-h1"><span data-l lang="ar">المسار نفسه، بترتيب يناسب كل منشأة</span><span data-l lang="en">The same pathway, arranged for each type of provider</span></h2>
+      <p class="t-lead" style="color:#C9D6C4"><span data-l lang="ar">يتغيّر موضع الاستشارة ومسار الإحالة بحسب نوع المنشأة، وتبقى قواعد الموافقة والخصوصية واحدة.</span><span data-l lang="en">Where counselling happens and how referral runs depend on the type of provider; the consent and privacy rules stay the same.</span></p>
+    </div>
+    <div class="ind-list types"><div class="ind"><span class="hex">01</span><h3><span data-l lang="ar">مستشفى</span><span data-l lang="en">Hospital</span><small><span data-l lang="ar">عيادة وراثية داخلية</span><span data-l lang="en">In-house genetics clinic</span></small></h3><p><span data-l lang="ar">تصل النتائج من مختبر المستشفى، وتجري الاستشارة في عيادته أو عن بُعد، والإحالة داخله أو بخطاب إحالة إلى مركز خارجي.</span><span data-l lang="en">Results come from the hospital’s laboratory; counselling happens in its clinic or remotely, and referral stays inside the hospital or goes by referral letter to an external centre.</span></p></div><div class="ind"><span class="hex">02</span><h3><span data-l lang="ar">مجموعة مستشفيات</span><span data-l lang="en">Hospital group</span><small><span data-l lang="ar">شبكة واحدة</span><span data-l lang="en">One network</span></small></h3><p><span data-l lang="ar">مسار واحد لكل مستشفيات المجموعة، ومستشارون مشتركون عبر عيادة الاستشارة عن بُعد، والإحالة داخل شبكة المجموعة، ومؤشرات لكل مستشفى وللمجموعة كاملة.</span><span data-l lang="en">One pathway across every hospital in the group, counsellors shared through the tele-clinic, referral within the group’s network, and indicators per hospital and for the whole group.</span></p></div><div class="ind"><span class="hex">03</span><h3><span data-l lang="ar">مختبر طبي</span><span data-l lang="en">Medical laboratory</span><small><span data-l lang="ar">عيادة وراثية متعاقدة</span><span data-l lang="en">Contracted genetics clinic</span></small></h3><p><span data-l lang="ar">المختبر الذي لا يملك عيادة وراثية يعمل مع عيادة وراثية متعاقدة عبر عيادة الاستشارة عن بُعد في سمات، فيصل مريضه إلى الاستشارة دون أن ينتقل إلى منشأة أخرى.</span><span data-l lang="en">A laboratory with no genetics clinic works with a contracted genetics clinic through the SIMAT tele-clinic, so its patients reach counselling without moving to another facility.</span></p></div><div class="ind"><span class="hex">04</span><h3><span data-l lang="ar">تجمّع صحي</span><span data-l lang="en">Health cluster</span><small><span data-l lang="ar">مستشفيات ومراكز · مرحلة لاحقة</span><span data-l lang="en">Hospitals and centres · later phase</span></small></h3><p><span data-l lang="ar">مستشفيات التجمّع ومراكزه على مسار واحد، والإحالة داخل شبكة التجمّع، والمؤشرات لكل منشأة ضمنه وللتجمّع كاملًا.</span><span data-l lang="en">The cluster’s hospitals and centres on one pathway, referral within the cluster’s network, and indicators for each facility within it and for the cluster as a whole.</span></p></div></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div class="stack">
+      <div class="sec-head">
+      <span class="kicker"><span data-l lang="ar">أدوار البيانات والإطار النظامي</span><span data-l lang="en">Data roles and legal frame</span></span>
+      <h2 class="t-h1"><span data-l lang="ar">المنشأة تتحكّم، وسمات تعالج</span><span data-l lang="en">The provider controls, SIMAT processes</span></h2>
+    </div>
+      <p class="t-lead"><span data-l lang="ar">لا توجد في سمات شجرة أسرة بأسماء من لم يوافقوا بأنفسهم. ولا يُنشأ سجلّ لقريب إلا حين يسجّل بنفسه، ويكون السجل له وحده. ولا يُربط ملفّا قريبين إلا بموافقتهما معًا عبر رمز الأسرة، دون أن يرى أحدهما نتيجة الآخر.</span><span data-l lang="en">SIMAT holds no family tree naming people who did not register themselves. A record for a relative exists only once he registers himself, and it is his own. Two relatives’ files are linked only if both consent, through a family code, and neither sees the other’s result.</span></p>
+    </div>
+    <div class="card"><ul class="bp legal-list"><li><span data-l lang="ar">المنشأة جهة التحكم بالبيانات، وستكون سمات (تشغّلها Diploidy) جهة المعالجة بموجب اتفاقية معالجة بيانات، وصُمّمت لتُستضاف البيانات داخل المملكة.</span><span data-l lang="en">The provider is the data controller and SIMAT (operated by Diploidy) will be the data processor under a data-processing agreement, and the data are designed to be hosted inside Saudi Arabia.</span></li><li><span data-l lang="ar">البيانات الوراثية والصحية بيانات حساسة وفق نظام حماية البيانات الشخصية، فكل معالجة لها موافقة صريحة مسجَّلة قابلة للسحب.</span><span data-l lang="en">Genetic and health data are sensitive data under the Personal Data Protection Law, so every use rests on explicit, recorded and withdrawable consent.</span></li><li><span data-l lang="ar">الوصول بقدر الحاجة: موظف الاستقبال يرى الأدوار والمواعيد، لا الحالة.</span><span data-l lang="en">Minimum-necessary access: front-desk staff see roles and appointments, not the condition.</span></li><li><span data-l lang="ar">السرية المهنية وفق المادة 21 من نظام مزاولة المهن الصحية: لا يُفصح عن شيء من حال المريض لأسرته دون موافقته المكتوبة.</span><span data-l lang="en">Professional confidentiality under Article 21 of the Law of Practicing Healthcare Professions: nothing about a patient is disclosed to his family without his written consent.</span></li><li><span data-l lang="ar">إشعار الأقارب قرار المريض الشخصي، ولا تعالج المنصة عن القريب إلا رقمه لغرض الإرسال، ولا يُنشأ له سجل قبل موافقته.</span><span data-l lang="en">Notifying relatives is the patient’s own choice; about a relative the platform processes only the number used for sending, and no record exists until that relative consents.</span></li><li><span data-l lang="ar">لا تسويق مبني على نتيجة أسرية: لا عرض في رسالة التوعية، ولا بيع للبيانات، ولا عمولات على الإحالة.</span><span data-l lang="en">No marketing built on a family result: no offer in the awareness message, no sale of data and no referral commissions.</span></li><li><span data-l lang="ar">لا تُحفظ بيانات جينومية خام، بل النتائج فقط.</span><span data-l lang="en">No raw genomic data are stored; results only.</span></li><li><span data-l lang="ar">مصمَّمة لتتوافق مع نظام حماية البيانات الشخصية (سدايا)، وترخيص المنشأة وخدمة الرعاية عن بُعد، وتصنيف هيئة الغذاء والدواء للبرمجيات إن عُدّت جهازًا طبيًا، وضوابط الأمن السيبراني الوطنية (الهيئة الوطنية للأمن السيبراني).</span><span data-l lang="en">Designed to align with the Personal Data Protection Law (SDAIA), the licensing of the provider and its telehealth service, SFDA classification of the software if it qualifies as a medical device, and the national cybersecurity controls (NCA).</span></li></ul></div>
+  </div>
+</section>
+
+<section class="band sunken">
+  <div class="wrap split">
+    <div class="stack">
+      <div class="sec-head">
+      <span class="kicker"><span data-l lang="ar">لوحة المنشأة</span><span data-l lang="en">Provider console</span></span>
+      <h2 class="t-h1"><span data-l lang="ar">جرّب اللوحة على بيانات توضيحية</span><span data-l lang="en">Try the console on illustrative data</span></h2>
+    </div>
+      <p class="t-lead"><span data-l lang="ar">مؤشرات المنشأة، وقوائم الاستشارة، وشجرة الأدوار، والأدلة السريرية، وصلاحيات الموظفين، في نموذج تفاعلي.</span><span data-l lang="en">The provider’s indicators, counselling queues, the roles-only family tree, clinical rulebooks and staff access, in an interactive demo.</span></p>
+      <p><span data-l lang="ar">ومن صندوق النتائج يفتح <a href="result-desk.html">مكتب النتائج</a>: من نتيجة واحدة إلى الأدوار المعنية ورسالة توعية ترسلها سمات بموافقة المريض، دون أن يجمع موظفو المنشأة اسم أي قريب أو رقمه.</span><span data-l lang="en">From the results inbox, the <a href="result-desk.html">result desk</a> takes one result to the roles concerned and an awareness message SIMAT sends with the patient’s consent, without provider staff collecting any relative’s name or number.</span></p>
+      <div class="row"><a class="btn btn-primary" href="provider-console.html"><i data-icon="grid"></i><span data-l lang="ar">افتح لوحة المنشأة</span><span data-l lang="en">Open the provider console</span></a></div>
+    </div>
+    <a class="preview" href="provider-console.html">
+      <div class="bar"><span><span data-l lang="ar">سمات · لوحة المنشأة</span><span data-l lang="en">SIMAT · Provider console</span></span><span class="tag"><span data-l lang="ar">صورة توضيحية</span><span data-l lang="en">Illustrative</span></span></div>
+      <div class="in">
+        <span class="label"><span data-l lang="ar">مسار رسالة التوعية</span><span data-l lang="en">Awareness message pathway</span></span>
+        <div class="funnel">
+          <div class="f"><span><span data-l lang="ar">موافقات مكتوبة</span><span data-l lang="en">Written consents</span></span><b style="width:100%"></b></div>
+          <div class="f"><span><span data-l lang="ar">رسائل أُعدّت</span><span data-l lang="en">Letters prepared</span></span><b style="width:92%"></b></div>
+          <div class="f"><span><span data-l lang="ar">أقارب وافقوا بأنفسهم</span><span data-l lang="en">Relatives self-registered</span></span><b style="width:54%"></b></div>
+          <div class="f"><span><span data-l lang="ar">فُحصوا خلال 90 يومًا</span><span data-l lang="en">Tested within 90 days</span></span><b style="width:38%"></b></div>
+        </div>
+        <span class="label"><span data-l lang="ar">النشاط حسب العيادة</span><span data-l lang="en">Activity by clinic</span></span>
+        <div class="hexmap" aria-hidden="true"><span class="a"></span><span class="b"></span><span class=""></span><span class="c"></span><span class="a"></span><span class="b"></span><span class="a"></span><span class="b"></span><span class="c"></span><span class="a"></span><span class=""></span><span class="b"></span><span class="c"></span><span class="a"></span><span class="b"></span><span class="a"></span><span class="c"></span><span class="b"></span><span class="a"></span><span class=""></span><span class="b"></span></div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker"><span data-l lang="ar">ما المحاكى في النموذج</span><span data-l lang="en">What the prototype simulates</span></span>
+      <h2 class="t-h1"><span data-l lang="ar">تعمل فوق أنظمة المنشأة، لا بديلًا عنها</span><span data-l lang="en">Runs on top of the provider’s systems, not instead of them</span></h2>
+      <p class="t-lead"><span data-l lang="ar">البيانات في النموذج توضيحية، وكل ربط بأنظمة خارجية فيه محاكاة ومُعلَّم بذلك.</span><span data-l lang="en">The data in the prototype are illustrative, and every connection to an outside system is simulated and labelled as such.</span></p>
+    </div>
+    <div class="grid-3"><div class="card"><span class="ic"><i data-icon="sample"></i></span><h3 class="t-h3"><span data-l lang="ar">نظام مختبر المنشأة</span><span data-l lang="en">The provider’s laboratory system</span></h3><p class="muted"><span data-l lang="ar">استقبال النتائج من نظام المختبر (LIS/HIS) بصيغ معيارية مثل HL7 وFHIR.</span><span data-l lang="en">Receiving results from the laboratory system (LIS/HIS) in standard formats such as HL7 and FHIR.</span></p><span class="tag sim"><span data-l lang="ar">محاكاة في النموذج</span><span data-l lang="en">Simulated in the demo</span></span></div><div class="card"><span class="ic"><i data-icon="appointment"></i></span><h3 class="t-h3"><span data-l lang="ar">نظام مواعيد المنشأة</span><span data-l lang="en">The provider’s booking system</span></h3><p class="muted"><span data-l lang="ar">حجز الفحوص والاستشارات والتذكيرات، مع عرض التكلفة أو التغطية التأمينية قبل الحجز.</span><span data-l lang="en">Booking tests and counselling with reminders, with cost or insurance cover shown before booking.</span></p><span class="tag sim"><span data-l lang="ar">محاكاة في النموذج</span><span data-l lang="en">Simulated in the demo</span></span></div><div class="card"><span class="ic"><i data-icon="user"></i></span><h3 class="t-h3"><span data-l lang="ar">نفاذ</span><span data-l lang="en">Nafath</span></h3><p class="muted"><span data-l lang="ar">دخول المستفيد وتوقيعه بالهوية الرقمية، وبديله رقم الملف الطبي مع رمز لمرة واحدة.</span><span data-l lang="en">Patient sign-in and signature with the digital identity; the alternative is the patient file number with a one-time code.</span></p><span class="tag sim"><span data-l lang="ar">محاكاة في النموذج</span><span data-l lang="en">Simulated in the demo</span></span></div><div class="card"><span class="ic"><i data-icon="report"></i></span><h3 class="t-h3"><span data-l lang="ar">الوصفة الإلكترونية</span><span data-l lang="en">E-prescription</span></h3><p class="muted"><span data-l lang="ar">الوصفات من نظام الوصفات الإلكتروني الخاص بالمنشأة.</span><span data-l lang="en">Prescriptions through the provider’s own e-prescription system.</span></p><span class="tag sim"><span data-l lang="ar">محاكاة في النموذج</span><span data-l lang="en">Simulated in the demo</span></span></div><div class="card"><span class="ic"><i data-icon="phone"></i></span><h3 class="t-h3"><span data-l lang="ar">عيادة الاستشارة عن بُعد</span><span data-l lang="en">Tele-clinic</span></h3><p class="muted"><span data-l lang="ar">جلسات الاستشارة عن بُعد في المنشأة أو مع عيادة وراثية متعاقدة.</span><span data-l lang="en">Remote counselling sessions at the provider or with a contracted genetics clinic.</span></p><span class="tag sim"><span data-l lang="ar">محاكاة في النموذج</span><span data-l lang="en">Simulated in the demo</span></span></div><div class="card"><span class="ic"><i data-icon="connect"></i></span><h3 class="t-h3"><span data-l lang="ar">الإحالة</span><span data-l lang="en">Referral</span></h3><p class="muted"><span data-l lang="ar">إحالة داخل شبكة المنشأة، أو خطاب إحالة صادر إلى مركز خارجي.</span><span data-l lang="en">Referral inside the provider’s network, or an outgoing referral letter to an external centre.</span></p><span class="tag sim"><span data-l lang="ar">محاكاة في النموذج</span><span data-l lang="en">Simulated in the demo</span></span></div></div>
+    <div class="note" style="margin-top:28px"><i data-icon="building"></i><p><span data-l lang="ar"><b>للمنشآت الخاصة:</b> اشتراك شهري ثابت 2,500 ريال للمنشأة (تقدير الفريق)، لا يتغيّر بعدد الأقارب الذين يُفحصون، وبلا عمولة من أحد. ولا يدفع المريض ولا أقاربه شيئًا لسمات. نبدأ بتجربة مجانية ستة أشهر في مستشفى خاص واحد في جدة، ونقيس رقمًا واحدًا: عدد الأقارب الذين فُحصوا خلال 90 يومًا من النتيجة الأولى. بعدها التجمعات الصحية والقطاع الحكومي، ثم دول الخليج.</span><span data-l lang="en"><b>For private providers:</b> a flat SAR 2,500 a month per facility (team estimate), the same however many relatives are tested, with no commission from anyone. Patients and relatives pay SIMAT nothing. We start with a free six-month pilot in one private hospital in Jeddah and measure one number: relatives tested within 90 days of the first result. Then health clusters and the government sector, then the GCC.</span></p></div>
+    <p class="t-cap" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)"><span data-l lang="ar">والتجمعات الصحية والقطاع الحكومي مرحلة لاحقة، ولوحة الجهة المشرفة عرض توضيحي لتلك المرحلة.</span><span data-l lang="en">Health clusters and the government sector are a later phase; the authority console is an illustrative view of that phase.</span> <a href="authorities.html"><span data-l lang="ar">اطّلع على عرض المرحلة اللاحقة</span><span data-l lang="en">See the later-phase view</span></a></p>
+  </div>
+</section>
+<section class="band band-tight cta-band" data-theme="dark"><div class="wrap">
+  <h2 class="t-h2"><span data-l lang="ar">افتح لوحة المنشأة واستعرض المسار</span><span data-l lang="en">Open the provider console and explore the pathway</span></h2><div class="row"><a class="btn btn-primary" href="provider-console.html"><i data-icon="grid"></i><span data-l lang="ar">لوحة المنشأة</span><span data-l lang="en">Provider console</span></a><a class="btn" href="contact.html"><span data-l lang="ar">تواصل مع الفريق</span><span data-l lang="en">Contact the team</span><i data-icon="arrow" class="flip-rtl"></i></a></div></div></section>
+</main>
+<footer id="site-footer"></footer>
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+
+<script src="js/tour-steps.js"></script>
+<script src="js/tour-engine.js"></script>
+</body>
+</html>

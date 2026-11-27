@@ -1,0 +1,73 @@
+{
+  "id": "beta-thalassaemia",
+  "code": "C-01",
+  "status": "live",
+  "version": "1.0.0",
+  "names": {
+    "ar": "الثلاسيميا بيتا",
+    "en": "β-thalassaemia"
+  },
+  "gene": "HBB",
+  "inheritance": "AR",
+  "proband_statuses": [
+    "carrier",
+    "affected"
+  ],
+  "penetrance": {
+    "en": "Two variants: affected (β-thalassaemia major or intermedia). One variant: carrier, typically asymptomatic.",
+    "ar": "متغيّران: إصابة (ثلاسيميا بيتا كبرى أو وسطى). متغيّر واحد: حامل للصفة، بلا أعراض في العادة."
+  },
+  "de_novo_note": {
+    "en": "The engine assumes the variant was inherited. How often a new (de novo) HBB variant occurs was not read from the source text and is left for the clinical reviewer.",
+    "ar": "يفترض المحرّك أن المتغيّر موروث. نسبة حدوث متغيّر جديد في HBB لم تُقرأ من نصّ المصدر وتُترك للمراجع السريري."
+  },
+  "in_premarital_screening": true,
+  "min_age_to_invite": 18,
+  "min_age_note": {
+    "en": "Team default, pending clinical review: under-18s are not invited directly; they are referred through the guardian and clinician.",
+    "ar": "قيمة افتراضية من الفريق بانتظار المراجعة السريرية: من هم دون 18 لا يُدعون مباشرة، بل يُحالون عبر وليّ الأمر والطبيب."
+  },
+  "cascade_cutoff": 0.25,
+  "cutoff_note": {
+    "en": "Team default, pending clinical review: equals first- and second-degree relatives of a carrier, the scope already set in the SIMAT rulebook for this condition.",
+    "ar": "قيمة افتراضية من الفريق بانتظار المراجعة السريرية: تساوي أقارب الدرجتين الأولى والثانية لحامل الصفة، وهو النطاق المحدّد في دليل سمات لهذه الحالة."
+  },
+  "counselling_required": true,
+  "assume_unaffected_male_ancestors": false,
+  "sources": [
+    {
+      "id": "GR-BTHAL",
+      "title": "Langer AL. Beta-Thalassemia. GeneReviews® [Internet]. University of Washington, Seattle. Updated 2024 Feb 8. NBK1426",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK1426/",
+      "accessed": "2026-11-24",
+      "read": "abstract (PubMed PMID 20301599); the full Genetic Counseling section could not be opened by an automated reader",
+      "supports": "autosomal recessive; sibs of an affected person 25% affected, 50% carrier, 25% neither; carrier testing of at-risk relatives"
+    },
+    {
+      "id": "MOH-HMP-FAQ",
+      "title": "Ministry of Health (Saudi Arabia). Healthy Marriage FAQs: tests included in the Healthy Marriage Program",
+      "url": "https://www.moh.gov.sa/en/Support/FAQ/FAQ-Healthy-Marriage/Pages/faq01.aspx",
+      "accessed": "2026-11-24",
+      "read": "page text",
+      "supports": "in_premarital_screening"
+    },
+    {
+      "id": "ESHG-CASCADE-2025",
+      "title": "de Wert G, van El CG, Clarke A, et al. Cascade counselling and testing. Recommendations of the European Society of Human Genetics. Eur J Hum Genet. 2025",
+      "url": "https://doi.org/10.1038/s41431-025-01945-3",
+      "accessed": "2026-11-24",
+      "read": "abstract and opening section",
+      "supports": "stepwise cascade; no direct contact by default; counselling before testing"
+    },
+    {
+      "id": "CDC-CASCADE",
+      "title": "US Centers for Disease Control and Prevention. About Cascade Testing",
+      "url": "https://www.cdc.gov/cascade-testing/about/index.html",
+      "accessed": "2026-11-24",
+      "read": "page text",
+      "supports": "closest relatives first; testing moves outward by who carries the change; only the side of the family that carries it"
+    }
+  ],
+  "reviewed_by": "",
+  "reviewed_on": ""
+}

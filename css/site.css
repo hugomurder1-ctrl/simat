@@ -258,3 +258,10 @@ textarea.input { min-height: 130px; resize: vertical; }
 
 /* team: real photos in a gold ring */
 .team-photo { width: 128px; height: 128px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 6px; border: 4px solid var(--strand-gold); box-shadow: 0 0 0 4px var(--surface-raised, #fff), 0 6px 18px #05140226; background: #fff; }
+
+/* assistant launcher (public pages) */
+.ask-float { position: fixed; z-index: 8990; bottom: 16px; inset-inline-end: 16px; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 999px; background: var(--genome-green); color: #fff; font-weight: 600; font-size: 15px; text-decoration: none; border: 1.5px solid #FFFFFF59; box-shadow: 0 4px 14px #0514023d; }
+.ask-float svg { width: 18px; height: 18px; }
+.ask-float:hover { background: #1E4010; }
+html.touring .ask-float { display: none; }
+@media print { .ask-float { display: none; } }

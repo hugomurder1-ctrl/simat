@@ -1,0 +1,50 @@
+/* SIMAT Result desk: only what css/console.css and css/provider-console.css do not already provide.
+   Logical properties only (RTL-safe). */
+.rd .mono { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; }
+.rd .cx-nav a[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+.rd-back { flex: none; text-decoration: none; }
+.rd-steps { border: 1px solid var(--line); border-radius: var(--radius-md); padding: 10px 12px; }
+.rd-steps .s.off { opacity: .45; }
+.rd-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rd-results { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.rd-results .os { display: flex; gap: 6px 8px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.rd-results .chip, .rd .opt .chip { white-space: normal; }
+.rd-list { list-style: none; margin: 0; padding: 0; display: grid; border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; background: var(--surface-raised); }
+.rd-row { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 1.7fr) minmax(150px, 1fr); gap: 6px 14px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.rd-row:last-child { border-bottom: 0; }
+[data-staff="front"] .rd-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.rd-who { display: grid; gap: 1px; min-width: 0; } .rd-who b { font-size: 15px; }
+.rd-why { display: grid; gap: 3px; justify-items: start; min-width: 0; }
+.rd-ch { font-size: 13.5px; font-weight: 600; }
+.rd-do { min-width: 0; } .rd-do .acc { white-space: normal; align-items: flex-start; }
+.rd-h { font-size: 14px; color: var(--ink-muted); margin: 14px 0 6px; }
+.rd-later { display: grid; gap: 12px; }
+.rd-lgrp { display: grid; gap: 6px; }
+.rd-lgrp .rd-list { border-style: dashed; border-color: var(--line-strong); }
+.rd-if { font-size: 12.5px; font-weight: 600; color: var(--teal-ink); }
+.rd #rd-later .note-box, .rd #rd-first .note-box { margin-top: 12px; }
+.rd-sim { margin-top: 14px; }
+.rd-simrow { display: flex; gap: 12px; flex-wrap: wrap; }
+.rd-simrow label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.rd-src { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; font-size: 13.5px; }
+.rd-src summary { cursor: pointer; font-weight: 600; }
+.rd-src .kv { margin-top: 10px; }
+.rd-refs { margin: 10px 0 0; padding-inline-start: 20px; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.rd-copies { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.rd-copy { font: inherit; text-align: start; width: 100%; background: var(--surface-raised); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; cursor: pointer; color: var(--ink); }
+.rd-copy:hover { border-color: var(--line-strong); }
+.rd-copy.sel { border-color: var(--genome-green); box-shadow: 0 0 0 2px #10350022; }
+.rd .letter .rd-guard { font-weight: 600; color: var(--teal-ink); }
+.rd .note-box.warn { background: #FFF6D6; border-color: #E8CF73; color: #4A3A00; }
+.rd .note-box.warn svg { color: #7A5F00; }
+.rd .note-box.rd-sent { background: #F1F7EE; border-color: #BFD6B4; font-weight: 600; }
+.rd .note-box.rd-sent svg { color: var(--genome-green); }
+.rd .rec-banner { margin-bottom: 0; }
+.rd #rd-done { display: grid; gap: 14px; }
+.rd .kv dd { min-width: 0; overflow-wrap: anywhere; }
+.rd-compact .rd-row, [data-staff="front"] .rd-compact .rd-row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px 12px; }
+@media (max-width: 640px) {
+  .rd .cx-top { position: static; }
+  .rd-row, [data-staff="front"] .rd-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .rd-back { padding-inline: 10px; }
+}

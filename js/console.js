@@ -273,7 +273,7 @@
     function ci(x, y, o) { o = o || {}; return '<circle class="sym' + (o.aff ? ' aff' : '') + '" cx="' + x + '" cy="' + y + '" r="' + h + '"/>' + (o.dot ? '<circle class="dot" cx="' + x + '" cy="' + y + '" r="5"/>' : ''); }
     function lab(x, y, id, lines) { var o = '<text class="id" x="' + x + '" y="' + (y + h + 16) + '">' + id + '</text>'; (lines || []).forEach(function (l, i) { o += '<text x="' + x + '" y="' + (y + h + 31 + i * 14) + '">' + l + '</text>'; }); return o; }
     var y1 = 46, y2 = 170, y3 = 310, o = '';
-    var gx = [270, 350], ux = 170, sx = 80, fx = 460, mx = 580, kids = [380, 510, 640, 770], cx = 125;
+    var gx = [270, 350], ux = 196, sx = 62, fx = 460, mx = 580, kids = [380, 510, 640, 770], cx = (sx + ux) / 2; // uncle's label must clear the drop at cx
     o += '<line class="ln" x1="' + (gx[0] + h) + '" y1="' + y1 + '" x2="' + (gx[1] - h) + '" y2="' + y1 + '"/>' + sq(gx[0], y1) + ci(gx[1], y1) + lab(gx[0], y1, 'I-1') + lab(gx[1], y1, 'I-2');
     o += '<line class="ln" x1="310" y1="' + y1 + '" x2="310" y2="' + (y2 - 50) + '"/><line class="ln" x1="' + ux + '" y1="' + (y2 - 50) + '" x2="' + fx + '" y2="' + (y2 - 50) + '"/><line class="ln" x1="' + ux + '" y1="' + (y2 - 50) + '" x2="' + ux + '" y2="' + (y2 - h) + '"/><line class="ln" x1="' + fx + '" y1="' + (y2 - 50) + '" x2="' + fx + '" y2="' + (y2 - h) + '"/>';
     o += '<line class="ln" x1="' + (sx + h) + '" y1="' + y2 + '" x2="' + (ux - h) + '" y2="' + y2 + '"/>' + ci(sx, y2) + sq(ux, y2) + lab(sx, y2, 'II-1') + lab(ux, y2, 'II-2', [T('العم · لم يُفحص', 'uncle · untested')]);
@@ -289,7 +289,7 @@
     o += ci(kids[2], y3, { aff: 1 }) + lab(kids[2], y3, 'III-4 · 15', [T('مصابة', 'affected'), 'TDT']);
     o += ci(kids[3], y3) + lab(kids[3], y3, 'III-5 · 6', [T('لم تُفحص', 'untested')]);
     var px = kids[0];
-    o += '<line class="arrow" x1="' + (px - 56) + '" y1="' + (y3 + 30) + '" x2="' + (px - h - 6) + '" y2="' + (y3 + 6) + '"/><polygon class="arrowhead" points="' + (px - h - 2) + ',' + (y3 + 3) + ' ' + (px - h - 15) + ',' + (y3 + 5) + ' ' + (px - h - 9) + ',' + (y3 + 15) + '"/><text class="p" x="' + (px - 70) + '" y="' + (y3 + 40) + '">P</text>';
+    o += '<line class="arrow" x1="' + (px - 56) + '" y1="' + (y3 + 30) + '" x2="' + (px - h - 6) + '" y2="' + (y3 + 6) + '"/><polygon class="arrowhead" points="' + (px - h - 2) + ',' + (y3 + 3) + ' ' + (px - h - 15) + ',' + (y3 + 5) + ' ' + (px - h - 9) + ',' + (y3 + 15) + '"/><text class="p" x="' + (px - 76) + '" y="' + (y3 + 42) + '">P</text>';
     return '<svg class="ped" viewBox="40 10 790 390" role="img" aria-label="' + T('شجرة أسرة غير معرِّفة', 'De-identified pedigree') + '">' + o + '</svg>' +
       '<div class="ped-key"><span><svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"/></svg>' + L('ذكر', 'Male') + '</span><span><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/></svg>' + L('أنثى', 'Female') + '</span><span><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="currentColor"/></svg>' + L('مصاب', 'Affected') + '</span><span><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="2.5" fill="currentColor"/></svg>' + L('حامل للصفة', 'Carrier') + '</span><span><svg viewBox="0 0 20 20"><path d="M2 8h16M2 12h16" stroke="currentColor" stroke-width="2"/></svg>' + L('زواج أقارب', 'Consanguinity') + '</span><span style="color:var(--teal-ink)"><b>P</b>&nbsp;' + L('الشخص الأول (المُستدل)', 'Proband') + '</span></div>';
   }
@@ -339,8 +339,8 @@
   var FREC = {
     'FAM-0427': { w: 900, h: 450, cond: ['الثلاسيميا بيتا', 'β-thalassaemia'], region: ['مكة المكرمة · جدة · التجمع B', 'Makkah · Jeddah · Cluster B'], entry: ['فحص ما قبل الزواج · حامل واحد', 'Premarital · single carrier'],
       n: {
-        gf: { s: 'm', x: 470, y: 60, st: 'unk', nm: ['الجد', 'Grandfather'], age: 78, rel: ['جد يوسف لأبيه', 'Paternal grandfather'], hx: [['لا يوجد فحص هيموغلوبين مسجّل', 'No haemoglobin test on record']], inv: 0, s0: 'na' },
-        gm: { s: 'f', x: 570, y: 60, st: 'unk', nm: ['الجدة', 'Grandmother'], age: 74, rel: ['جدة يوسف لأبيه', 'Paternal grandmother'], hx: [['لا يوجد فحص هيموغلوبين مسجّل', 'No haemoglobin test on record']], inv: 0, s0: 'na' },
+        gf: { s: 'm', x: 430, y: 50, st: 'unk', nm: ['الجد', 'Grandfather'], age: 78, rel: ['جد يوسف لأبيه', 'Paternal grandfather'], hx: [['لا يوجد فحص هيموغلوبين مسجّل', 'No haemoglobin test on record']], inv: 0, s0: 'na' },
+        gm: { s: 'f', x: 610, y: 50, st: 'unk', nm: ['الجدة', 'Grandmother'], age: 74, rel: ['جدة يوسف لأبيه', 'Paternal grandmother'], hx: [['لا يوجد فحص هيموغلوبين مسجّل', 'No haemoglobin test on record']], inv: 0, s0: 'na' },
         fa: { s: 'm', x: 230, y: 190, st: 'car', nm: ['سعيد', 'Saeed'], age: 52, rel: ['الأب', 'Father'], sb: ['حامل حتمًا', 'obligate carrier'], hx: [['أب لابنة مصابة: حامل حتمًا للصفة', 'Father of an affected daughter: obligate carrier'], ['لا يوجد فحص هيموغلوبين مسجّل', 'No haemoglobin test on record'], ['ارتفاع ضغط الدم (مُعالَج)', 'Hypertension (treated)']], inv: 1, s0: 'none' },
         mo: { s: 'f', x: 350, y: 190, st: 'car', nm: ['منى', 'Mona'], age: 47, rel: ['الأم', 'Mother'], sb: ['حاملة حتمًا', 'obligate carrier'], hx: [['أم لابنة مصابة: حاملة حتمًا للصفة', 'Mother of an affected daughter: obligate carrier'], ['لا يوجد فحص هيموغلوبين مسجّل', 'No haemoglobin test on record']], inv: 1, s0: 'none' },
         un: { s: 'm', x: 690, y: 190, st: 'car', nm: ['ناصر', 'Nasser'], age: 49, rel: ['العم', 'Uncle'], sb: ['حامل للصفة', 'carrier'], hx: [['فُحص بعد الدعوة (اليوم 21): حامل للصفة · HbA2 5.6%', 'Tested after invitation (day 21): carrier · HbA2 5.6%'], ['السكري من النوع الثاني', 'Type 2 diabetes']], inv: 1, s0: 'tested' },
@@ -353,7 +353,7 @@
         co: { s: 'm', x: 750, y: 340, st: 'car', nm: ['عبدالله', 'Abdullah'], age: 24, rel: ['ابن العم', 'Cousin'], sb: ['حامل للصفة', 'carrier'], hx: [['فُحص بعد الدعوة: حامل للصفة', 'Tested after invitation: carrier'], ['بدأ مساره الخاص: جلسة استشارة مجدولة', 'Own pathway started: counselling scheduled']], inv: 1, s0: 'tested' }
       },
       cp: [['gf', 'gm'], ['fa', 'mo', 1], ['un', 'au'], ['yo', 're']],
-      sib: [{ p: ['gf', 'gm'], y: 125, c: ['fa', 'un'] }, { p: ['fa', 'mo'], y: 285, c: ['br', 'no', 'la', 'yo'] }, { p: ['un', 'au'], y: 285, c: ['co'] }] },
+      sib: [{ p: ['gf', 'gm'], y: 134, c: ['fa', 'un'] }, { p: ['fa', 'mo'], y: 285, c: ['br', 'no', 'la', 'yo'] }, { p: ['un', 'au'], y: 285, c: ['co'] }] },
     'FAM-0533': { w: 760, h: 340, cond: ['الثلاسيميا بيتا', 'β-thalassaemia'], region: ['الرياض · التجمع الأول', 'Riyadh · First Cluster'], entry: ['فحص حديثي الولادة · صفة لدى المولود', 'Newborn screening · trait in the baby'],
       n: {
         fs: { s: 'm', x: 320, y: 70, st: 'unk', nm: ['فيصل', 'Faisal'], age: 31, rel: ['الأب', 'Father'], sb: ['موعد الفحص محجوز', 'test booked'], hx: [['لا يوجد فحص هيموغلوبين مسجّل', 'No haemoglobin test on record']], inv: 1, s0: 'booked' },
@@ -395,13 +395,13 @@
       var n = N[id], x = n.x, y = n.y, fill = n.st === 'aff' ? 'var(--genome-green)' : 'var(--surface-raised)', sym;
       if (n.s === 'm') sym = '<rect x="' + (x - 20) + '" y="' + (y - 20) + '" width="40" height="40" style="fill:' + fill + '"/>';
       else if (n.s === 'f') sym = '<circle cx="' + x + '" cy="' + y + '" r="20" style="fill:' + fill + '"/>';
-      else sym = '<path d="M' + x + ' ' + (y - 22) + ' L' + (x + 22) + ' ' + y + ' L' + x + ' ' + (y + 22) + ' L' + (x - 22) + ' ' + y + 'Z" style="fill:' + fill + '"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" class="sb" style="fill:var(--ink)">n</text>';
+      else sym = '<path d="M' + x + ' ' + (y - 21) + ' L' + (x + 21) + ' ' + y + ' L' + x + ' ' + (y + 21) + ' L' + (x - 21) + ' ' + y + 'Z" style="fill:' + fill + '"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" class="sb" style="fill:var(--ink)">n</text>';
       var dot = n.st === 'car' ? '<circle cx="' + x + '" cy="' + y + '" r="5.5" style="fill:var(--genome-green);stroke:none"/>' : '';
-      var pb = n.pb ? '<g style="stroke:var(--teal-ink);fill:var(--teal-ink)"><line x1="' + (x - 48) + '" y1="' + (y + 36) + '" x2="' + (x - 27) + '" y2="' + (y + 17) + '"/><path d="M' + (x - 24) + ' ' + (y + 14) + ' l-11 2 l7 7z" style="stroke:none"/><text x="' + (x - 52) + '" y="' + (y + 36) + '" style="stroke:none;font-size:12px;font-weight:600" text-anchor="end">P</text></g>' : '';
+      var pb = n.pb ? '<g style="stroke:var(--teal-ink);fill:var(--teal-ink)"><line x1="' + (x - 50) + '" y1="' + (y + 20) + '" x2="' + (x - 30) + '" y2="' + (y + 10) + '"/><path d="M' + (x - 24) + ' ' + (y + 7) + ' l-11 -1 l5 9z" style="stroke:none"/><text x="' + (x - 58) + '" y="' + (y + 25) + '" style="stroke:none;font-size:12px;font-weight:600" text-anchor="end">P</text></g>' : '';
       var stt = RST[rst(cid, id)], sel = state.recSel === id;
       var ring = n.s === 'f' ? '<circle class="sel" cx="' + x + '" cy="' + y + '" r="28"/>' : '<rect class="sel" x="' + (x - 28) + '" y="' + (y - 28) + '" width="56" height="56" rx="6"/>';
       var nm = n.nm.slice(); if (n.age != null) nm = [nm[0] + ' · ' + (n.age.length ? n.age[0] + ' أيام' : n.age), nm[1] + ' · ' + (n.age.length ? n.age[0] + ' d' : n.age)];
-      var lbl = tx(x, y + 40, 'nm', nm) + tx(x, y + 56, 'sb', n.sb || n.rel) + (n.ch && n.st === 'unk' ? tx(x, y + 72, 'ch', n.ch) : '');
+      var lbl = tx(x, y + 42, 'nm', nm) + tx(x, y + 58, 'sb', n.sb || n.rel) + (n.ch && n.st === 'unk' ? tx(x, y + 74, 'ch', n.ch) : '');
       nodes += '<g class="node' + (sel ? ' selected' : '') + '" tabindex="0" role="button" data-mem="' + id + '" aria-label="' + S.esc(T(n.nm[0], n.nm[1])) + '"><rect x="' + (x - 58) + '" y="' + (y - 30) + '" width="116" height="112" style="fill:transparent;stroke:none"/>' + ring + '<g style="stroke:var(--ink);stroke-width:2.5">' + sym + '</g>' + dot + pb + lbl + '</g>';
     });
     return '<div class="fped-wrap"><svg class="fped" viewBox="0 0 ' + d.w + ' ' + d.h + '" role="img" aria-label="' + T('شجرة الأسرة الكاملة', 'Full family pedigree') + '"><g style="stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;fill:none">' + g + '</g>' + nodes + '</svg></div>';
@@ -538,7 +538,7 @@
     if (inh === 'xl') return '<div class="note-box">' + ic('help') + '<div>' + L('في الوراثة المرتبطة بالكروموسوم X يعتمد الاحتمال على جنس الشخص الأول وجهة القرابة، ويُعرَّف لكل قريب داخل الدليل بعد المراجعة السريرية.', 'For X-linked inheritance the probability depends on the index person’s sex and which side of the family the relative is on; it is defined per relative inside the rulebook after clinical review.') + '</div></div>';
     return '<table class="risk"><thead><tr><th>' + L('القريب', 'Relative') + '</th><th>' + L('الدرجة', 'Degree') + '</th><th style="text-align:end">' + L(inh === 'ad' ? 'احتمال حمل المتغيّر' : 'احتمال حمل الصفة', inh === 'ad' ? 'Chance of carrying the variant' : 'Chance of being a carrier') + '</th><th>' + L('ضمن النطاق', 'In scope') + '</th></tr></thead><tbody>' +
       rows.map(function (r) { var inS = r[0] <= scope; return '<tr style="' + (inS ? '' : 'opacity:.45') + '"><td>' + L(r[1], r[2]) + '</td><td>' + r[0] + '</td><td class="n">' + r[3] + '</td><td>' + (inS ? '<span class="acc y">' + ic('check') + L('نعم', 'Yes') + '</span>' : '<span class="acc n">' + ic('x') + L('لا', 'No') + '</span>') + '</td></tr>'; }).join('') +
-      '</tbody></table><p class="t-cap">' + L('احتمالات قبلية بافتراض أن الشخص الأول ' + (inh === 'ad' ? 'يحمل المتغيّر' : 'حامل للصفة') + '، قبل أي فحص. تُراجَع سريريًا قبل التفعيل.', 'Prior probabilities assuming the index person ' + (inh === 'ad' ? 'has the variant' : 'is a carrier') + ', before any testing. Clinically reviewed before activation.') + '</p>';
+      '</tbody></table><p class="t-cap">' + L('احتمالات قبلية بافتراض أن الشخص الأول ' + (inh === 'ad' ? 'يحمل المتغيّر' : 'حامل للصفة') + '، قبل أي فحص. تُراجَع سريريًا قبل التفعيل.', 'Prior probabilities assuming the index person ' + (inh === 'ad' ? 'has the variant' : 'is a carrier') + ', before any testing. Requires clinical review before activation.') + '</p>';
   }
   function builderBody(b) {
     var s = b.step, o = '';

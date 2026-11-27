@@ -51,9 +51,9 @@
     ['about.html', 'عن سمات', 'About'],
     ['how-it-works.html', 'كيف تعمل', 'How it works'],
     ['conditions.html', 'الحالات المشمولة', 'Conditions'],
-    ['families.html', 'للأفراد والأسر', 'Families'],
+    ['families.html', 'للأفراد والأسر', 'Individuals & families'],
     ['professionals.html', 'للممارسين', 'Clinicians'],
-    ['authorities.html', 'للجهات الصحية', 'Health authorities'],
+    ['providers.html', 'للمنشآت الصحية', 'Healthcare providers'],
     ['faq.html', 'الأسئلة', 'FAQ']
   ];
   function logo(dark) {
@@ -68,17 +68,17 @@
     var links = NAV.map(function (n) { return '<a href="' + n[0] + '"' + (n[0] === page ? ' aria-current="page"' : '') + '>' + L(n[1], n[2]) + '</a>'; }).join('');
     return '<a class="skip" href="#main">' + L('انتقل إلى المحتوى', 'Skip to content') + '</a>' +
       '<div class="ribbon"><div class="wrap">' + icon('alert', '') .replace('<svg', '<svg style="width:15px;height:15px;color:var(--strand-gold)"') +
-      L('<b>نموذج عرض أوّلي</b> · MEDATHON 2026 · البيانات توضيحية، وكل ربط بالأنظمة الحكومية محاكاة', '<b>Early prototype</b> · MEDATHON 2026 · Data are illustrative; every government-system connection is simulated') +
+      L('<b>نموذج عرض أوّلي</b> · MEDATHON 2026 · البيانات توضيحية، وكل ربط بأنظمة خارجية (كنظام مختبر المنشأة ونفاذ) محاكاة', '<b>Early prototype</b> · MEDATHON 2026 · Data are illustrative; every connection to outside systems (such as the provider’s laboratory system and Nafath) is simulated') +
       '<button type="button" class="tour-launch" data-tour-start="0">' + icon('play') + L('جولة إرشادية', 'Guided tour') + '</button></div></div>' +
       '<header class="site-header" data-theme="dark"><div class="wrap head-row">' +
-      '<a class="brand-link" href="index.html" aria-label="SIMAT">' + logo(true) + '</a>' +
-      '<nav class="nav" aria-label="Main">' + links + '</nav>' +
+      '<a class="brand-link" href="index.html" aria-label="سمات" data-aria-ar="سمات · الصفحة الرئيسية" data-aria-en="SIMAT · Home">' + logo(true) + '</a>' +
+      '<nav class="nav" aria-label="القائمة الرئيسية" data-aria-ar="القائمة الرئيسية" data-aria-en="Main">' + links + '</nav>' +
       '<div class="head-actions">' + langBtn() +
-      '<a class="btn btn-sm hide-m hide-l" href="console.html">' + icon('grid') + L('لوحة الجهة المشرفة', 'Authority console') + '</a>' +
+      '<a class="btn btn-sm hide-m hide-l" href="provider-console.html">' + icon('grid') + L('لوحة المنشأة', 'Provider console') + '</a>' +
       '<a class="btn btn-sm btn-primary" href="portal.html">' + icon('user') + L('بوابة المستفيد', 'My SIMAT') + '</a>' +
       '<button type="button" class="menu-btn" aria-expanded="false" aria-controls="drawer" data-aria-ar="القائمة" data-aria-en="Menu">' + icon('menu') + '</button></div></div>' +
       '<div class="wrap"><div class="drawer" id="drawer" data-open="false">' + links +
-      '<div class="row"><a class="btn btn-sm" href="console.html">' + icon('grid') + L('لوحة الجهة المشرفة', 'Authority console') + '</a></div></div></div></header>';
+      '<div class="row"><a class="btn btn-sm" href="provider-console.html">' + icon('grid') + L('لوحة المنشأة', 'Provider console') + '</a></div></div></div></header>';
   }
   function footer() {
     function col(title, items) {
@@ -86,18 +86,25 @@
     }
     return '<div class="wrap"><div class="cols">' +
       '<div class="stack-sm"><img class="foot-logo" src="assets/logo/simat-lockup-stacked-primary.svg" alt="سمات SIMAT" width="220" height="169">' +
-      '<p class="t-small" style="max-width:40ch">' + L('برنامج وطني مقترح للاستشارة الوراثية ورعاية ما بعد نتائج الفحوص الوراثية، متوافق مع هدف برنامج الجينوم السعودي في الحد من الأمراض الوراثية، وداعم لبرامج الفحص القائمة مثل برنامج الزواج الصحي وفحص حديثي الولادة.',
-        'A proposed national programme for genetic counselling and care after genetic test results, aligned with the Saudi Genome Program’s goal of reducing genetic disease and supporting existing screening such as the Healthy Marriage and Newborn Screening programmes.') + '</p></div>' +
-      col(L('البرنامج', 'The programme'), [['about.html', 'عن سمات', 'About SIMAT'], ['how-it-works.html', 'كيف تعمل', 'How it works'], ['conditions.html', 'الحالات المشمولة', 'Conditions covered'], ['privacy.html', 'الخصوصية والأخلاقيات', 'Privacy & ethics'], ['sources.html', 'المصادر', 'Sources']]) +
-      col(L('لمن', 'Who it serves'), [['families.html', 'الأفراد والأسر', 'Individuals & families'], ['professionals.html', 'الممارسون الصحيون', 'Clinicians & counsellors'], ['authorities.html', 'الجهات الصحية', 'Health authorities'], ['faq.html', 'الأسئلة الشائعة', 'FAQ'], ['contact.html', 'تواصل معنا', 'Contact']]) +
-      col(L('المنصات التجريبية', 'Demo platforms'), [['portal.html', 'بوابة المستفيد', 'My SIMAT (citizen portal)'], ['console.html', 'لوحة الجهة المشرفة', 'Authority console'], ['clinical.html', 'مساحة العمل السريرية', 'Clinical workspace']]) +
-      '</div><div class="legal"><span>' + L('© 2026 فريق سمات · MEDATHON، الملتقى السعودي الشبابي للرعاية الصحية · ليست جهة حكومية ولا تمثّل أي جهة حكومية', '© 2026 Team SIMAT · MEDATHON, SYHF 2026 · Not a government body and does not represent one') + '</span>' +
-      '<span>' + L('الخطوط: IBM Plex (رخصة OFL) · الهوية والرسومات: أصلية', 'Type: IBM Plex (OFL) · Identity and artwork: original') + '</span></div></div>';
+      '<p class="t-small" style="max-width:40ch">' + L('منصة للاستشارة الوراثية ومتابعة الأسرة لدى المستشفيات والمختبرات الخاصة، تشغّلها المنشأة المتعاقدة لمرضاها بعد نتيجة الفحص الوراثي، وتشمل اليوم الثلاسيميا بيتا وفقر الدم المنجلي والتليف الكيسي، ومتوافقة مع هدف برنامج الجينوم السعودي في الحد من الأمراض الوراثية.',
+        'A genetic counselling and family follow-up platform for private hospitals and laboratories. The contracted provider runs it for its own patients after a genetic test result; it covers β-thalassaemia, sickle cell disease and cystic fibrosis today, in line with the Saudi Genome Program’s goal of reducing genetic disease.') + '</p></div>' +
+      col(L('المنصة', 'The platform'), [['about.html', 'عن سمات', 'About SIMAT'], ['how-it-works.html', 'كيف تعمل', 'How it works'], ['conditions.html', 'الحالات المشمولة', 'Conditions covered'], ['privacy.html', 'الخصوصية والأخلاقيات', 'Privacy & ethics'], ['sources.html', 'المصادر', 'Sources']]) +
+      col(L('لمن', 'Who it serves'), [['families.html', 'الأفراد والأسر', 'Individuals & families'], ['assistant.html', 'مساعد سمات', 'SIMAT assistant'], ['professionals.html', 'الممارسون الصحيون', 'Clinicians'], ['providers.html', 'المنشآت الصحية', 'Healthcare providers'], ['faq.html', 'الأسئلة الشائعة', 'FAQ'], ['contact.html', 'تواصل معنا', 'Contact']]) +
+      col(L('المنصات التجريبية', 'Demo platforms'), [['portal.html', 'بوابة المستفيد', 'My SIMAT (patient portal)'], ['provider-console.html', 'لوحة المنشأة', 'Provider console'], ['result-desk.html', 'مكتب النتائج', 'Result desk'], ['clinical.html', 'مساحة العمل السريرية', 'Clinical workspace'], ['telehealth.html', 'عيادة الاستشارة عن بُعد', 'Tele-clinic']]).replace('</ul></div>', '<li class="foot-alt" style="margin-top:10px;padding-top:10px;border-top:1px solid #FFFFFF26"><a href="authorities.html">' + L('مرحلة لاحقة: عرض الجهات الحكومية', 'Later phase: government view') + '</a></li></ul></div>') +
+      '</div><div class="legal"><span>' + L('© 2026 فريق سمات · MEDATHON، الملتقى السعودي الشبابي للرعاية الصحية 2026 · ليست جهة حكومية ولا تمثّل أي جهة حكومية', '© 2026 Team SIMAT · MEDATHON, SYHF 2026 · Not a government body and does not represent one') + '</span>' +
+      '<span>' + L('الخطوط: IBM Plex (رخصة OFL) · الهوية والرسومات: أصلية', 'Type: IBM Plex (OFL licence) · Identity and artwork: original') + '</span></div></div>';
   }
 
   function mountShell() {
     var h = document.getElementById('site-header');
-    if (h) h.outerHTML = header(h.getAttribute('data-page') || '');
+    var pg = h ? (h.getAttribute('data-page') || '') : '';
+    if (h) h.outerHTML = header(pg);
+    /* assistant launcher on public pages */
+    if (h && pg !== 'assistant.html' && document.body) {
+      var al = document.createElement('a'); al.className = 'ask-float'; al.href = 'assistant.html';
+      al.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' + L('اسأل المساعد', 'Ask the assistant');
+      document.body.appendChild(al);
+    }
     var f = document.getElementById('site-footer');
     if (f) { f.className = 'site-footer'; f.innerHTML = footer(); }
     hydrateIcons();
