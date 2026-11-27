@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SIMAT · سمات — Haemoglobinopathy screening & family care</title>
-  <meta name="description" id="meta-desc" content="MEDATHON Track 2 demonstration: the clinical workspace of a contracted healthcare provider. A carrier result from the provider’s laboratory leads to genetic counselling, an awareness message SIMAT sends with the patient’s consent, and on-target care. Offline; all integrations simulated.">
+  <meta name="description" id="meta-desc" content="MEDATHON Track 2 demonstration: the clinical workspace of a contracted healthcare provider. A carrier result from the provider’s laboratory leads to genetic counselling, an invitation SIMAT sends with the patient’s consent, and on-target care. Offline; all integrations simulated.">
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzEwMzUwMCIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIzLjI3LDU0LjY5KSBzY2FsZSgwLjA4NzI3KSI+PHBhdGggZD0iTTI0LjAsLTM5MC4wIEwxNzYuMCwtMzkwLjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzEwQjZDNCIgc3Ryb2tlLXdpZHRoPSIzMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTI0LjAsLTEzMC4wIEwxNzYuMCwtMTMwLjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzEwQjZDNCIgc3Ryb2tlLXdpZHRoPSIzMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTEwMC4wLC01MjAuMCBMMjAwLjAsLTQ2Mi4zIEwyMDAuMCwtMzE3LjcgTDEzOS44LC0yODMuMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNjAuMiwtMjM3LjAgTDAuMCwtMjAyLjMgTDAuMCwtNTcuNyBMMTAwLjAsMC4wIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNTIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMDAuMCwtNTIwLjAgTDAuMCwtNDYyLjMgTDAuMCwtMzE3LjcgTDIwMC4wLC0yMDIuMyBMMjAwLjAsLTU3LjcgTDEwMC4wLDAuMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRUZCRjA0IiBzdHJva2Utd2lkdGg9IjUyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PC9zdmc+" type="image/svg+xml">
 <style>
 /* ==== css/tokens.css ==== */
@@ -688,7 +688,7 @@ details.basis[open] > summary svg { transform: rotate(90deg); }
 <!--
 THESIS: A healthcare provider's clinical service screen, played straight: one task per screen, one dominant object per viewport, data as records and tables. Refuses the dashboard card-grid with icon+heading+text tiles and the hero-metric template.
 OWN-WORLD: Paper theme (light), the way Sehhaty and the DGA Platforms Code present a service: white masthead and step bar on a Paper ground, white panels on 1px lines with 8px corners and a soft offset shadow, one genome-green primary per screen, teal-ink for links and "on target", the proband arrow teal-ink per brand/DESIGN.md rule 8; the real SIMAT logo files on white; IBM Plex Sans with Plex Mono for values; the footer is the one green band. No 3D helix, no decorative motion: the pedigree draws on once.
-STORY: Beat table in docs/script.md. Screen 1: the verdict with its deciding value beside it. Screen 2: the roles-only family tree, then the awareness message the patient shares himself. Screen 3: ferritin trend beside imaging status, then the facility switch.
+STORY: Beat table in docs/script.md. Screen 1: the verdict with its deciding value beside it. Screen 2: the roles-only family tree, then the invitation the patient shares himself. Screen 3: ferritin trend beside imaging status, then the facility switch.
 FIRST VIEWPORT: masthead 88px (EN wordmark 64px tall / AR wordmark 80px | service name | language) ; step bar 1 Result · 2 Family · 3 Care with the rulebook switch; page head; the verdict panel (8/12) with the deciding value and the HPLC rows, the specimen form (4/12); sticky action bar with the single primary.
 FORM: visual canon after Sehhaty + DGA Platforms Code (owner-approved 2026-10-18; a visual reference only, not the delivery channel); no concept roll (canon path).
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review and a DESIGN.md resync.
@@ -737,7 +737,7 @@ function icon(name, cls=''){ const s=ICONS[name]||ICONS.next; return cls? s.repl
 // ==== js/data/presets.js ====
 // Demo data: lab presets and the one family that drives all three tabs.
 // Member free text is bilingual inline ({en, ar}); UI labels live in i18n/.
-// Statuses: carrier | affected | screened (result private) | untested | flagged (routine CBC hit) | invited (internal token: covered by the awareness message)
+// Statuses: carrier | affected | screened (result private) | untested | flagged (routine CBC hit) | invited (internal token: covered by the invitation)
 
 const LAB_PRESETS = {
   bthal:        { assay: 'hplc', labs: { hb: 11.8, mcv: 64.2, mch: 19.8, rbc: 6.00, fer: 88, hba2: 5.2, hbs: 0,  hbf: 1.4 } },
@@ -798,8 +798,8 @@ const DETAIL = {
     uncle: { status: 'flagged', hla: null,
       ehr:  { en: 'Routine outpatient CBC on file: MCV 64.8 fL, MCH 19.6 pg, RBC 5.95 ×10¹²/L. 4 of 4 indices positive. No HPLC ever done.',
               ar: 'صورة دم روتينية في الملف: MCV 64.8 فمتولتر، MCH 19.6 بيكوغرام، RBC 5.95 ×10¹²/ل. 4 من 4 مؤشرات إيجابية. لم يُجرَ فحص HPLC قط.' },
-      note: { en: 'The rule-based index screen flagged his routine CBC. If he registers himself through the private link, a confirmatory HPLC can be booked. The awareness message contains no name and no result.',
-              ar: 'رصد فحص المؤشرات القاعدي صورة دمه الروتينية. إن سجّل بنفسه عبر الرابط الخاص أمكن حجز فحص HPLC التأكيدي. ولا تتضمن رسالة التوعية اسمًا ولا نتيجة.' } },
+      note: { en: 'The rule-based index screen flagged his routine CBC. If he registers himself through the private link, a confirmatory HPLC can be booked. The invitation contains no name and no result.',
+              ar: 'رصد فحص المؤشرات القاعدي صورة دمه الروتينية. إن سجّل بنفسه عبر الرابط الخاص أمكن حجز فحص HPLC التأكيدي. ولا تتضمن الدعوة اسمًا ولا نتيجة.' } },
     father: { status: 'carrier', hla: null,
       ehr:  { en: 'Confirmed carrier on premarital HPLC: HbA2 5.1%.', ar: 'حامل مؤكد في فحص HPLC قبل الزواج: HbA2 ‏5.1%.' },
       note: { en: 'Obligate carrier parent (premarital record).', ar: 'والد حامل حتمي (سجل فحص ما قبل الزواج).' } },
@@ -809,13 +809,13 @@ const DETAIL = {
     cousin: { status: 'untested', hla: null,
       ehr:  { en: 'Routine CBC 8 months ago: MCV 65.4 fL, RBC 5.85 ×10¹²/L. No confirmatory HPLC on file.',
               ar: 'صورة دم روتينية قبل 8 أشهر: MCV 65.4 فمتولتر، RBC 5.85 ×10¹²/ل. لا يوجد فحص HPLC تأكيدي.' },
-      note: { en: 'Approaching premarital screening age. Next step: as a cousin she is not concerned in the first round and is offered the awareness message only after her own parent (the patient’s uncle) is found to carry the trait; the letter explains how to have an HPLC test at any licensed laboratory.',
-              ar: 'تقترب من سن فحص ما قبل الزواج. خطوة لاحقة: بصفتها ابنة عم فهي غير معنيّة في الجولة الأولى، وتُقدَّم لها رسالة التوعية فقط بعد أن يتبيّن أن والدها (عمّ المريض) يحمل الصفة، والرسالة تشرح كيفية إجراء فحص HPLC في أي مختبر طبي مرخّص.' } },
+      note: { en: 'Approaching premarital screening age. Next step: as a cousin she is not concerned in the first round and is offered the invitation only after her own parent (the patient’s uncle) is found to carry the trait; the letter explains how to have an HPLC test at any licensed laboratory.',
+              ar: 'تقترب من سن فحص ما قبل الزواج. خطوة لاحقة: بصفتها ابنة عم فهي غير معنيّة في الجولة الأولى، وتُقدَّم لها الدعوة فقط بعد أن يتبيّن أن والدها (عمّ المريض) يحمل الصفة، والرسالة تشرح كيفية إجراء فحص HPLC في أي مختبر طبي مرخّص.' } },
     bro20: { status: 'carrier', hla: 'nomatch',
       ehr:  { en: 'Premarital panel today: CBC + HPLC. HbA2 5.2% ≥ 3.5% — β-thalassaemia trait. This is the Tab 1 result.',
               ar: 'لوحة ما قبل الزواج اليوم: صورة دم + HPLC. ‏HbA2 ‏5.2% ≥ 3.5% — صفة ثلاسيميا بيتا. هذه نتيجة التبويب 1.' },
-      note: { en: 'Index case. Once his written consent to family notification is recorded, SIMAT sends the awareness message to the numbers he enters, if he chooses.',
-              ar: 'الحالة الأولى. متى سُجّلت موافقته المكتوبة على إشعار الأسرة، ترسل سمات رسالة التوعية إلى الأرقام التي يُدخلها، إن شاء.' } },
+      note: { en: 'Index case. Once his written consent to family notification is recorded, SIMAT sends the invitation to the numbers he enters, if he chooses.',
+              ar: 'الحالة الأولى. متى سُجّلت موافقته المكتوبة على إشعار الأسرة، ترسل سمات الدعوة إلى الأرقام التي يُدخلها، إن شاء.' } },
     sis15: { status: 'affected', hla: 'index',
       ehr:  { en: 'Transfusion-dependent β-thalassaemia. 17 transfusions in 12 months. Ferritin 2,850 ng/mL on deferasirox. Cardiac T2* 18 ms (14 months ago).',
               ar: 'ثلاسيميا بيتا معتمدة على نقل الدم. 17 عملية نقل خلال 12 شهراً. فيريتين 2,850 نانوغرام/مل على ديفيراسيروكس. T2* قلبي 18 ملي ثانية (قبل 14 شهراً).' },
@@ -848,13 +848,13 @@ const DETAIL = {
       note: { en: 'Obligate carrier parent (premarital record).', ar: 'والدة حاملة حتمية (سجل فحص ما قبل الزواج).' } },
     cousin: { status: 'untested', hla: null,
       ehr:  { en: 'No HPLC or sickling test on file.', ar: 'لا يوجد فحص HPLC أو اختبار تمنجل في الملف.' },
-      note: { en: 'Approaching premarital screening age. Next step: as a cousin she is not concerned in the first round and is offered the awareness message only after her own parent (the patient’s uncle) is found to carry the trait; the letter explains how to have a confirmatory test at any licensed laboratory.',
-              ar: 'تقترب من سن فحص ما قبل الزواج. خطوة لاحقة: بصفتها ابنة عم فهي غير معنيّة في الجولة الأولى، وتُقدَّم لها رسالة التوعية فقط بعد أن يتبيّن أن والدها (عمّ المريض) يحمل الصفة، والرسالة تشرح كيفية إجراء الفحص التأكيدي في أي مختبر طبي مرخّص.' } },
+      note: { en: 'Approaching premarital screening age. Next step: as a cousin she is not concerned in the first round and is offered the invitation only after her own parent (the patient’s uncle) is found to carry the trait; the letter explains how to have a confirmatory test at any licensed laboratory.',
+              ar: 'تقترب من سن فحص ما قبل الزواج. خطوة لاحقة: بصفتها ابنة عم فهي غير معنيّة في الجولة الأولى، وتُقدَّم لها الدعوة فقط بعد أن يتبيّن أن والدها (عمّ المريض) يحمل الصفة، والرسالة تشرح كيفية إجراء الفحص التأكيدي في أي مختبر طبي مرخّص.' } },
     bro20: { status: 'carrier', hla: 'nomatch',
       ehr:  { en: 'Premarital panel today: HPLC shows HbS 38% with normal indices — sickle cell trait (HbAS). This is the Tab 1 result.',
               ar: 'لوحة ما قبل الزواج اليوم: يُظهر HPLC ‏HbS ‏38% مع مؤشرات طبيعية — صفة الخلايا المنجلية (HbAS). هذه نتيجة التبويب 1.' },
-      note: { en: 'Index case. Once his written consent to family notification is recorded, SIMAT sends the awareness message to the numbers he enters, if he chooses.',
-              ar: 'الحالة الأولى. متى سُجّلت موافقته المكتوبة على إشعار الأسرة، ترسل سمات رسالة التوعية إلى الأرقام التي يُدخلها، إن شاء.' } },
+      note: { en: 'Index case. Once his written consent to family notification is recorded, SIMAT sends the invitation to the numbers he enters, if he chooses.',
+              ar: 'الحالة الأولى. متى سُجّلت موافقته المكتوبة على إشعار الأسرة، ترسل سمات الدعوة إلى الأرقام التي يُدخلها، إن شاء.' } },
     sis15: { status: 'affected', hla: 'index',
       ehr:  { en: 'Sickle cell disease (HbSS). On hydroxyurea 20 mg/kg/day; 3 pain crises in 12 months; chronic transfusion after a conditional TCD. Ferritin 2,450 ng/mL.',
               ar: 'مرض الخلايا المنجلية (HbSS). على هيدروكسي يوريا 20 ملغ/كغ/يوم؛ 3 نوبات ألم خلال 12 شهراً؛ نقل دم مزمن بعد TCD مشروط. فيريتين 2,450 نانوغرام/مل.' },
@@ -897,7 +897,7 @@ function makeFamily(rulebook) {
   return { members, order, unions: UNIONS.map(u => ({ ...u, children: [...u.children] })), siblings: SIBLINGS.map(s => [...s]) };
 }
 
-// Ids that the awareness message can still cover. Default scope: first- and second-degree relatives. First cousins are
+// Ids that the invitation can still cover. Default scope: first- and second-degree relatives. First cousins are
 // third-degree: a next step, offered the letter only after their own parent (the patient's aunt or uncle) is found to carry the trait.
 function cousinParentFound(family, id) {
   const u = family.unions.find(x => x.children.includes(id));
@@ -1032,7 +1032,7 @@ const state = {
   // Tab 2
   family: null,          // { members: {id: member}, order: [ids], unions: [...], siblings: [...] }
   selected: 'bro20',
-  sender: 'moh',         // internal tokens: 'moh' = awareness message in the provider's name, counsellor-signed (default) | 'cluster' = the patient's own message
+  sender: 'moh',         // internal tokens: 'moh' = invitation in the provider's name, counsellor-signed (default) | 'cluster' = the patient's own message
   delivery: 'authority', // internal tokens: 'authority' = patient shares the private link from his portal (default) | 'self' = printed letter handed to the patient by the counsellor
   day: 0,                // demo clock, days since the result
   tone: 'official',      // 'official' | 'simple'
@@ -1121,7 +1121,7 @@ const EN = {
   'app.subtitle': 'Clinical decision & cascade screening loop',
   'app.tagline': 'From a premarital trait result to stigma-free family screening — and care that stays on target.',
   'app.logo_alt': 'SIMAT',
-  'app.meta_desc': 'MEDATHON Track 2 demonstration: the clinical workspace of a contracted healthcare provider. A carrier result from the provider’s laboratory leads to genetic counselling, an awareness message SIMAT sends with the patient’s consent, and on-target care. Offline; all integrations simulated.',
+  'app.meta_desc': 'MEDATHON Track 2 demonstration: the clinical workspace of a contracted healthcare provider. A carrier result from the provider’s laboratory leads to genetic counselling, an invitation SIMAT sends with the patient’s consent, and on-target care. Offline; all integrations simulated.',
   'app.skip': 'Skip to content',
   'app.track': 'MEDATHON · Track 2',
   'app.track.long': 'Healthcare digital transformation',
@@ -1179,7 +1179,7 @@ const EN = {
   'modal.img.v.scd.sent': 'Tertiary TCD referral queued',
   'modal.img.v.scd.pending': 'TCD overdue — referral not yet queued',
   'modal.family': 'Family loop',
-  'modal.family.v': 'Awareness message shared by the patient + sibling HLA typing',
+  'modal.family.v': 'Invitation shared by the patient + sibling HLA typing',
   'toast.signed': 'Signature recorded. Plan and family-loop order saved to the provider’s patient record (simulated).',
 
   // Tab 1
@@ -1225,7 +1225,7 @@ const EN = {
   't1.pill.cbc': 'Routine CBC only — confirmatory HPLC required',
   't1.kind.hplc': 'Premarital haemoglobinopathy interpretation (provider laboratory)',
   't1.kind.cbc': 'Outpatient / relative routine CBC triage (no HPLC yet)',
-  't1.to_tab2': 'Start family notification (awareness message)',
+  't1.to_tab2': 'Start family notification (invitation)',
   't1.to_tab2.why': 'The family loop starts from a confirmed or suspected carrier result',
   't1.order_hplc': 'Order confirmatory HPLC',
   'toast.hplc_done': 'Reflex confirmatory HPLC resulted: HbA2 {hba2}% — carrier status confirmed.',
@@ -1261,7 +1261,7 @@ const EN = {
   'res.cbc_evaluate.h': 'Routine CBC evaluated — check iron status, or order HPLC if there is family risk',
   'res.cbc_evaluate.p': 'Only a routine CBC is on file ({votes} of 4 thalassaemia indices positive; ferritin {fer} ng/mL). If this person is a relative of a known carrier — especially for sickle cell trait, where the CBC is normal — order confirmatory HPLC / electrophoresis.',
   'res.sbthal.h': 'Compound sickle-β thalassaemia (HbS / β-thal) — high risk',
-  'res.sbthal.p': 'Confirmatory HPLC / electrophoresis shows both HbS ({hbs}%) and raised HbA2 ({hba2}%) with microcytosis (MCV {mcv} fL). Refer to haematology and start family notification through the awareness message.',
+  'res.sbthal.p': 'Confirmatory HPLC / electrophoresis shows both HbS ({hbs}%) and raised HbA2 ({hba2}%) with microcytosis (MCV {mcv} fL). Refer to haematology and start family notification through the invitation.',
   'res.hbas.h': 'Sickle cell trait (HbAS) — carrier',
   'res.hbas.p': 'Premarital HPLC / electrophoresis detects HbS {hbs}% with normal red-cell indices (MCV {mcv} fL, RBC {rbc} ×10¹²/L). Healthy carrier.',
   'res.hbss.h': 'Sickle cell disease (HbSS phenotype)',
@@ -1276,15 +1276,15 @@ const EN = {
   // Tab 2
   't2.tag1': 'Stigma-free cascade screening',
   't2.tag2': 'Family roles only — no relatives’ details collected',
-  't2.title': 'Why the patient shares a general awareness message, not his own result',
-  't2.lede': 'A carrier may want his cousin, sibling or uncle’s family tested before marriage, but stigma and family privacy make a personal message hard. With his written consent, the platform works out which family roles are concerned (<strong>roles only</strong>: no names, numbers or records of relatives) and prepares a <strong>awareness message</strong> and a <strong>private link</strong>. The letter contains <strong>no name and no result</strong>; the patient decides whether to send it.',
-  't2.invite_all': 'Prepare the awareness message for the roles concerned ({n})',
+  't2.title': 'Why the patient shares a general invitation, not his own result',
+  't2.lede': 'A carrier may want his cousin, sibling or uncle’s family tested before marriage, but stigma and family privacy make a personal message hard. With his written consent, the platform works out which family roles are concerned (<strong>roles only</strong>: no names, numbers or records of relatives) and prepares a <strong>invitation</strong> and a <strong>private link</strong>. The letter contains <strong>no name and no result</strong>; the patient decides whether to send it.',
+  't2.invite_all': 'Prepare the invitation for the roles concerned ({n})',
   't2.privacy': 'PDPL: each relative\'s result stays private to them',
   't2.sim_note': '<strong>Simulated.</strong> No message is sent and no record is looked up in this demo. The data on this screen is a fictional family. The provider never contacts a relative first; a record exists for a relative only after he registers himself with his own consent.',
   't2.tree.h': 'Family tree, roles only',
   't2.pb.h': 'Pedigree builder, roles only',
   't2.pb.sub': 'Standard pedigree symbols; who is concerned comes from the condition’s rulebook',
-  't2.tree.sub': 'Roles concerned by this result; the awareness message covers roles, never named people',
+  't2.tree.sub': 'Roles concerned by this result; the invitation covers roles, never named people',
   't2.consang': 'Parents are first cousins',
   'ped.brothers': 'Brothers',
   'ped.aria': 'Family pedigree. Use Tab to move between relatives, Enter to select.',
@@ -1306,19 +1306,19 @@ const EN = {
   'status.screened': 'Registered · linked · private',
   'status.untested': 'Not tested',
   'status.flagged': 'Routine CBC flagged',
-  'status.invited': 'Covered by the awareness message',
+  'status.invited': 'Covered by the invitation',
   'status.carrier.long': 'Confirmed carrier (premarital record)',
   'status.affected.long': 'Affected — in care (see Care checks)',
   'status.screened.long': 'Registered himself and consented to linking — result private',
   'status.untested.long': 'Unscreened',
   'status.flagged.long': 'Unscreened — routine CBC flagged by the index screen',
-  'status.invited.long': 'Awareness message and private link ready in My SIMAT (patient portal) (simulated)',
+  'status.invited.long': 'Invitation and private link ready in My SIMAT (patient portal) (simulated)',
   't2.ehr': 'Provider’s patient record:',
-  't2.invite_one': 'Include in the awareness message',
+  't2.invite_one': 'Include in the invitation',
   't2.invite_one.sent': 'Included in the letter',
   't2.invite_one.na': 'Already screened / known',
-  'toast.invited': 'Awareness message and private link prepared for: {who}. They are in My SIMAT (patient portal); he decides who SIMAT sends them to. (Simulated — nothing was sent.)',
-  't2.letter.h': 'Awareness message preview',
+  'toast.invited': 'Invitation and private link prepared for: {who}. They are in My SIMAT (patient portal); he decides who SIMAT sends them to. (Simulated — nothing was sent.)',
+  't2.letter.h': 'Invitation preview',
   't2.letter.tag': 'No name, no result',
   't2.sender': 'Sent as',
   'sender.moh': 'Mithal Specialist Hospital (illustrative name) — Genetic counselling service',
@@ -1333,7 +1333,7 @@ const EN = {
   't2.counter': 'Covered by the letter or registered: {done} of {total} relatives',
   't2.ready': 'Text ready for the patient to share from his portal (simulated)',
   't2.copy': 'Copy text',
-  'toast.copied': 'Awareness message text copied to the clipboard.',
+  'toast.copied': 'Invitation text copied to the clipboard.',
   'toast.copy_failed': 'Could not copy — select the text and copy it manually.',
 
   // Tab 3
@@ -1416,8 +1416,8 @@ const EN = {
   't3.c5.linked': 'Linked to the family loop',
   't3.c5.hla.h': 'Matched-sibling stem-cell transplant (HSCT):',
   't3.c5.hla.p': 'HLA typed, not a match: {nomatch}. Not yet typed: {pending}.',
-  't3.c5.hla.invited': 'She is covered by the awareness message — if her guardian registers her, the HLA draw is bundled with her screening visit.',
-  't3.c5.hla.not_invited': 'Include her role in the awareness message (family loop), or record her guardian’s consent in a tele-consult, to bundle an HLA-typing draw with her screening visit.',
+  't3.c5.hla.invited': 'She is covered by the invitation — if her guardian registers her, the HLA draw is bundled with her screening visit.',
+  't3.c5.hla.not_invited': 'Include her role in the invitation (family loop), or record her guardian’s consent in a tele-consult, to bundle an HLA-typing draw with her screening visit.',
   't3.c5.casgevy.thal': '<strong>Autologous CRISPR gene therapy (Casgevy / exa-cel):</strong> approved by the SFDA (January 2024) for transfusion-dependent β-thalassaemia from age 12. Specialised tertiary transplant centres only — flag for multidisciplinary board review if no HLA-matched sibling is found.',
   't3.c5.casgevy.scd': '<strong>Autologous CRISPR gene therapy (Casgevy / exa-cel):</strong> approved by the SFDA (January 2024) for severe sickle cell disease from age 12. Specialised tertiary transplant centres only — flag for multidisciplinary board review if no HLA-matched sibling is found.',
   't3.sign.h': 'Clinician-in-the-loop governance',
@@ -1463,7 +1463,7 @@ const EN = {
   'rec.status': 'Status',
   'rec.record': 'Provider’s patient record',
   'rec.note': 'Note',
-  't2.invitation': 'Awareness message',
+  't2.invitation': 'Invitation',
   't2.channel': 'Sent by SIMAT to numbers the patient enters in his portal',
   't2.basis.h': 'Why the message is general',
   't3.h1': 'Care checks',
@@ -1497,7 +1497,7 @@ const EN = {
   'lab.flag.in': 'Within range',
   'lab.flag.micro': 'Microcytic',
   'lab.flag.lowfer': 'Iron deficient',
-  't2.letter.preview': 'Preview the awareness message',
+  't2.letter.preview': 'Preview the invitation',
   't1.spec.type': 'Specimen',
   't1.spec.lab': 'Laboratory',
   't1.spec.lab.v': 'Provider laboratory · LIS (illustrative)',
@@ -1551,11 +1551,11 @@ const EN = {
   'status.nocarrier': 'No carrier result',
   'status.nocarrier.long': 'Result reader shows no carrier result — cascade not indicated',
   't2.gate.h': 'Family loop not indicated',
-  't2.gate.p': 'The result reader currently shows no carrier result for the index patient. Load or enter a carrier result to prepare the awareness message.',
-  't2.gate.toast': 'No carrier result on file — the awareness message cannot be prepared.',
+  't2.gate.p': 'The result reader currently shows no carrier result for the index patient. Load or enter a carrier result to prepare the invitation.',
+  't2.gate.toast': 'No carrier result on file — the invitation cannot be prepared.',
   't2.proband.ehr': 'Result reader today ({assay}): {verdict}. HbA2 {hba2}% · HbS {hbs}% · MCV {mcv} fL.',
   't2.proband.note.na': 'With no carrier result there is nothing to cascade. Change the result in the result reader.',
-  't2.hero.h': 'A general awareness message the patient shares himself',
+  't2.hero.h': 'A general invitation the patient shares himself',
   't2.hero.p': 'Worked out by family role only. The letter contains no name and no result; the patient decides whether to send it.',
   't2.hero.proband': 'Index patient',
   't3.hero.h': '{act} checks need action today',
@@ -1575,9 +1575,9 @@ const EN = {
   'delivery.authority': 'SIMAT sends link',
   'delivery.self': 'Printed copy to read',
   't2.prepare_one': 'Include on the link page',
-  't2.prepare_all': 'Print the awareness message for the patient ({n} roles)',
+  't2.prepare_all': 'Print the invitation for the patient ({n} roles)',
   't2.copy.self': 'Copy text to print',
-  'toast.prepared': 'A copy of the awareness message printed for the patient to read. Roles covered: {who}. SIMAT sends it only to numbers he enters. (Simulated.)',
+  'toast.prepared': 'A copy of the invitation printed for the patient to read. Roles covered: {who}. SIMAT sends it only to numbers he enters. (Simulated.)',
   'status.prepared': 'Printed · with the patient',
   'status.prepared.long': 'Printed copy given to the patient to read; SIMAT sends the message only to numbers he enters',
   'status.booked': 'Registered himself · booked',
@@ -1608,8 +1608,8 @@ const EN = {
   't3.hero.fac.peripheral.thal': 'Peripheral hospital: cardiac T2* MRI is not available here — ferritin guides chelation today and the scan is referred out.',
   't3.hero.fac.tertiary.scd': 'Tertiary centre: every ASH / NHLBI check, including transcranial Doppler, can be completed on site today.',
   't3.hero.fac.peripheral.scd': 'Peripheral hospital: no transcranial Doppler operator — hydroxyurea and transfusion stay on target today and the Doppler is referred out.',
-  // B2B (Nov 2026): awareness message tracking and role-tree wording
-  't2.track.letter': 'Awareness message',
+  // B2B (Nov 2026): invitation tracking and role-tree wording
+  't2.track.letter': 'Invitation',
   't2.track.letter.none': 'Not prepared yet',
   't2.track.letter.link': 'Prepared · in My SIMAT (patient portal) with the private link',
   't2.track.letter.print': 'Prepared · printed copy given to the patient to read',
@@ -1618,18 +1618,18 @@ const EN = {
   't2.track.remind': 'Reminder',
   't2.track.remind.v': 'To the patient only, 30 days after the letter, if he has not opened it. No relative is contacted.',
   't2.letter.link': 'Private link: [illustrative link · simulated]',
-  't2.rt.inv': 'Concerned · reached only if the patient shares the awareness message',
+  't2.rt.inv': 'Concerned · reached only if the patient shares the invitation',
   't2.rt.linked': 'Registered himself and consented to linking',
   't2.consent.none': 'No written consent to family notification on file yet',
   't2.consent.rec': 'Record the patient’s signed written consent to family notification',
   't2.consent.hint': 'Optional and withdrawable. Tick only after the patient has signed; signing it in the tele-consult wrap-up records it here too.',
   't2.consent.why': 'Unavailable until the patient’s written consent to family notification is recorded.',
-  'toast.consent.rec': 'Written consent to family notification recorded. The awareness message can now be prepared.',
-  'toast.consent.off': 'Consent withdrawn. No awareness message can be prepared until it is recorded again.',
-  't2.rt.next': 'Next step · cousins: not concerned in the first round; offered the awareness message only after their own parent (the patient’s aunt or uncle) is found to carry the trait',
+  'toast.consent.rec': 'Written consent to family notification recorded. The invitation can now be prepared.',
+  'toast.consent.off': 'Consent withdrawn. No invitation can be prepared until it is recorded again.',
+  't2.rt.next': 'Next step · cousins: not concerned in the first round; offered the invitation only after their own parent (the patient’s aunt or uncle) is found to carry the trait',
   't2.track.next': 'Next step',
-  't2.track.next.v': '{roles}: offered the awareness message only after their own parent (the patient’s aunt or uncle) is found to carry the trait.',
-  't2.track.next.ready': '{roles}: their parent (the patient’s aunt or uncle) was found to carry the trait, so they can now be offered the awareness message.',
+  't2.track.next.v': '{roles}: offered the invitation only after their own parent (the patient’s aunt or uncle) is found to carry the trait.',
+  't2.track.next.ready': '{roles}: their parent (the patient’s aunt or uncle) was found to carry the trait, so they can now be offered the invitation.',
   't2.rt.note': 'Roles only, as the patient sees it: no relatives’ names, ages, results or records. No identified family tree is kept; a relative appears as registered only if he registered himself and consented to linking.',
 };
 // ==== js/i18n/ar.js ====
@@ -1640,7 +1640,7 @@ const AR = {
   'app.subtitle': 'حلقة دعم القرار السريري والفحص العائلي المتسلسل',
   'app.tagline': 'من نتيجة صفة في فحص ما قبل الزواج إلى فحص عائلي خالٍ من الوصمة — ورعاية تبقى على الهدف.',
   'app.logo_alt': 'سمات',
-  'app.meta_desc': 'عرض توضيحي لميداثون، المسار 2: مساحة العمل السريرية لمنشأة صحية متعاقدة. تقود نتيجة حامل من مختبر المنشأة إلى استشارة وراثية، ورسالة توعية ترسلها سمات بموافقة المريض، ورعاية على الهدف. يعمل دون اتصال، وكل التكاملات محاكاة.',
+  'app.meta_desc': 'عرض توضيحي لميداثون، المسار 2: مساحة العمل السريرية لمنشأة صحية متعاقدة. تقود نتيجة حامل من مختبر المنشأة إلى استشارة وراثية، ودعوة ترسلها سمات بموافقة المريض، ورعاية على الهدف. يعمل دون اتصال، وكل التكاملات محاكاة.',
   'app.skip': 'تخطَّ إلى المحتوى',
   'app.track': 'ميداثون · المسار 2',
   'app.track.long': 'التحول الرقمي الصحي',
@@ -1696,7 +1696,7 @@ const AR = {
   'modal.img.v.scd.sent': 'أُدرجت إحالة الدوبلر عبر الجمجمة إلى المركز التخصصي',
   'modal.img.v.scd.pending': 'الدوبلر عبر الجمجمة متأخر — لم تُدرج الإحالة بعد',
   'modal.family': 'الحلقة العائلية',
-  'modal.family.v': 'رسالة توعية ترسلها سمات + تنميط HLA للأشقاء',
+  'modal.family.v': 'دعوة ترسلها سمات + تنميط HLA للأشقاء',
   'toast.signed': 'سُجّل التوقيع. حُفظت الخطة وأمر الحلقة العائلية في سجل المريض لدى المنشأة (محاكاة).',
 
   't1.eyebrow': 'الواقع التشخيصي السعودي · مراكز ما قبل الزواج مقابل العيادات الروتينية',
@@ -1741,7 +1741,7 @@ const AR = {
   't1.pill.cbc': 'صورة دم روتينية فقط — يلزم HPLC تأكيدي',
   't1.kind.hplc': 'تفسير اعتلال الهيموغلوبين قبل الزواج (مختبر المنشأة)',
   't1.kind.cbc': 'فرز صورة دم روتينية لمريض خارجي / قريب (لا HPLC بعد)',
-  't1.to_tab2': 'بدء إشعار الأسرة (رسالة التوعية)',
+  't1.to_tab2': 'بدء إشعار الأسرة (الدعوة)',
   't1.to_tab2.why': 'تبدأ الحلقة العائلية من نتيجة حامل مؤكدة أو مشتبه بها',
   't1.order_hplc': 'طلب HPLC تأكيدي',
   'toast.hplc_done': 'صدرت نتيجة HPLC التأكيدي الانعكاسي: HbA2 ‏{hba2}% — تأكدت حالة الحامل.',
@@ -1776,7 +1776,7 @@ const AR = {
   'res.cbc_evaluate.h': 'قُيّمت صورة الدم الروتينية — تحقق من حالة الحديد، أو اطلب HPLC إن وُجد خطر عائلي',
   'res.cbc_evaluate.p': 'لا يوجد في الملف سوى صورة دم روتينية ({votes} من 4 مؤشرات ثلاسيميا إيجابية؛ فيريتين {fer} نانوغرام/مل). إذا كان هذا الشخص قريباً لحامل معروف — خصوصاً لصفة الخلايا المنجلية حيث تكون صورة الدم طبيعية — فاطلب HPLC / فصلاً كهربائياً تأكيدياً.',
   'res.sbthal.h': 'ثلاسيميا منجلية مركبة (HbS / ثلاسيميا بيتا) — خطر عالٍ',
-  'res.sbthal.p': 'يُظهر HPLC / الفصل الكهربائي التأكيدي كلاً من HbS ‏({hbs}%) وارتفاع HbA2 ‏({hba2}%) مع صغر كريات (MCV ‏{mcv} فمتولتر). أحِل إلى أمراض الدم وابدأ إشعار الأسرة عبر رسالة التوعية.',
+  'res.sbthal.p': 'يُظهر HPLC / الفصل الكهربائي التأكيدي كلاً من HbS ‏({hbs}%) وارتفاع HbA2 ‏({hba2}%) مع صغر كريات (MCV ‏{mcv} فمتولتر). أحِل إلى أمراض الدم وابدأ إشعار الأسرة عبر الدعوة.',
   'res.hbas.h': 'صفة الخلايا المنجلية (HbAS) — حامل',
   'res.hbas.p': 'يكشف HPLC / الفصل الكهربائي قبل الزواج HbS ‏{hbs}% مع مؤشرات كريات حمراء طبيعية (MCV ‏{mcv} فمتولتر، RBC ‏{rbc} ×10¹²/ل). حامل سليم.',
   'res.hbss.h': 'مرض الخلايا المنجلية (نمط HbSS)',
@@ -1790,15 +1790,15 @@ const AR = {
 
   't2.tag1': 'فحص متسلسل خالٍ من الوصمة',
   't2.tag2': 'أدوار الأسرة فقط — لا تُجمع بيانات الأقارب',
-  't2.title': 'لماذا يشارك المريض رسالة توعية عامة لا نتيجته',
-  't2.lede': 'قد يرغب الحامل في أن يُفحص ابن عمه أو شقيقه أو أسرة عمه قبل الزواج، لكن الوصمة وخصوصية الأسرة تجعلان الرسالة الشخصية صعبة. بموافقته المكتوبة، تحدد المنصة أدوار القرابة المعنيّة (<strong>بالأدوار فقط</strong>: لا أسماء ولا أرقام ولا سجلات للأقارب)، وتُعِدّ <strong>رسالة التوعية</strong> و<strong>الرابط الخاص</strong>. لا تتضمن الرسالة <strong>اسمًا ولا نتيجة</strong>، والمريض يقرر إرسالها.',
-  't2.invite_all': 'تجهيز رسالة التوعية للأدوار المعنيّة ({n})',
+  't2.title': 'لماذا يشارك المريض دعوة عامة لا نتيجته',
+  't2.lede': 'قد يرغب الحامل في أن يُفحص ابن عمه أو شقيقه أو أسرة عمه قبل الزواج، لكن الوصمة وخصوصية الأسرة تجعلان الرسالة الشخصية صعبة. بموافقته المكتوبة، تحدد المنصة أدوار القرابة المعنيّة (<strong>بالأدوار فقط</strong>: لا أسماء ولا أرقام ولا سجلات للأقارب)، وتُعِدّ <strong>الدعوة</strong> و<strong>الرابط الخاص</strong>. لا تتضمن الرسالة <strong>اسمًا ولا نتيجة</strong>، والمريض يقرر إرسالها.',
+  't2.invite_all': 'تجهيز الدعوة للأدوار المعنيّة ({n})',
   't2.privacy': 'نظام حماية البيانات الشخصية: نتيجة كل قريب تبقى خاصة به',
   't2.sim_note': '<strong>محاكاة.</strong> لا تُرسل في هذا العرض أي رسالة ولا يُطّلع على أي سجل. بيانات هذه الشاشة لعائلة افتراضية. لا تبادر المنشأة بالتواصل مع أي قريب، ولا يوجد سجل لقريب إلا بعد أن يسجّل بنفسه وبموافقته.',
   't2.tree.h': 'شجرة الأسرة بالأدوار فقط',
   't2.pb.h': 'منشئ شجرة النسب بالأدوار فقط',
   't2.pb.sub': 'برموز شجرة النسب القياسية؛ المعنيّون بالفحص من دليل الحالة',
-  't2.tree.sub': 'الأدوار المعنيّة بهذه النتيجة؛ تشمل رسالة التوعية أدوارًا لا أشخاصًا مسمَّين',
+  't2.tree.sub': 'الأدوار المعنيّة بهذه النتيجة؛ تشمل الدعوة أدوارًا لا أشخاصًا مسمَّين',
   't2.consang': 'الوالدان أبناء عمومة من الدرجة الأولى',
   'ped.brothers': 'شقيقان',
   'ped.aria': 'شجرة العائلة. استخدم Tab للتنقل بين الأقارب وEnter للاختيار.',
@@ -1820,19 +1820,19 @@ const AR = {
   'status.screened': 'مسجّل · مرتبط · خاص',
   'status.untested': 'غير مفحوص',
   'status.flagged': 'صورة دم روتينية مرصودة',
-  'status.invited': 'مشمول برسالة التوعية',
+  'status.invited': 'مشمول بالدعوة',
   'status.carrier.long': 'حامل مؤكد (سجل ما قبل الزواج)',
   'status.affected.long': 'مصاب — تحت الرعاية (انظر فحوص الرعاية)',
   'status.screened.long': 'سجّل بنفسه ووافق على الربط — النتيجة خاصة',
   'status.untested.long': 'غير مفحوص',
   'status.flagged.long': 'غير مفحوص — رصد فحص المؤشرات صورة دمه الروتينية',
-  'status.invited.long': 'رسالة التوعية والرابط الخاص جاهزان في بوابة المستفيد (محاكاة)',
+  'status.invited.long': 'الدعوة والرابط الخاص جاهزان في بوابة المستفيد (محاكاة)',
   't2.ehr': 'سجل المريض لدى المنشأة:',
-  't2.invite_one': 'إدراج في رسالة التوعية',
+  't2.invite_one': 'إدراج في الدعوة',
   't2.invite_one.sent': 'مُدرج في الرسالة',
   't2.invite_one.na': 'مفحوص أو معروف مسبقاً',
-  'toast.invited': 'جُهّزت رسالة التوعية والرابط الخاص للأدوار: {who}. وهما في بوابة المستفيد، والمريض يقرر مشاركتهما. (محاكاة — لم يُرسل شيء.)',
-  't2.letter.h': 'معاينة رسالة التوعية',
+  'toast.invited': 'جُهّزت الدعوة والرابط الخاص للأدوار: {who}. وهما في بوابة المستفيد، والمريض يقرر مشاركتهما. (محاكاة — لم يُرسل شيء.)',
+  't2.letter.h': 'معاينة الدعوة',
   't2.letter.tag': 'دون اسم أو نتيجة',
   't2.sender': 'صيغة الرسالة',
   'sender.moh': 'مستشفى المثال التخصصي (اسم توضيحي) — خدمة الاستشارة الوراثية',
@@ -1847,7 +1847,7 @@ const AR = {
   't2.counter': 'مشمولون بالرسالة أو مسجّلون: {done} من {total} أقارب',
   't2.ready': 'النص جاهز ليشاركه المريض من بوابته (محاكاة)',
   't2.copy': 'نسخ النص',
-  'toast.copied': 'نُسخ نص رسالة التوعية إلى الحافظة.',
+  'toast.copied': 'نُسخ نص الدعوة إلى الحافظة.',
   'toast.copy_failed': 'تعذّر النسخ — حدد النص وانسخه يدوياً.',
 
   't3.eyebrow.thal': 'إرشادات TIF 2021 مقابل الإتاحة الفعلية في مستشفيات المملكة',
@@ -1929,8 +1929,8 @@ const AR = {
   't3.c5.linked': 'مرتبط بالحلقة العائلية',
   't3.c5.hla.h': 'زراعة خلايا جذعية من شقيق متطابق (HSCT):',
   't3.c5.hla.p': 'نُمّط HLA وغير متطابق: {nomatch}. لم يُنمَّط بعد: {pending}.',
-  't3.c5.hla.invited': 'تشملها رسالة التوعية — إن سجّلها وليّ أمرها تُضم عينة HLA إلى زيارة فحصها.',
-  't3.c5.hla.not_invited': 'أدرج دورها في رسالة التوعية (الحلقة العائلية)، أو سجّل موافقة وليّ أمرها في جلسة عن بُعد، لضم عينة تنميط HLA إلى زيارة فحصها.',
+  't3.c5.hla.invited': 'تشملها الدعوة — إن سجّلها وليّ أمرها تُضم عينة HLA إلى زيارة فحصها.',
+  't3.c5.hla.not_invited': 'أدرج دورها في الدعوة (الحلقة العائلية)، أو سجّل موافقة وليّ أمرها في جلسة عن بُعد، لضم عينة تنميط HLA إلى زيارة فحصها.',
   't3.c5.casgevy.thal': '<strong>علاج جيني ذاتي بتقنية كريسبر (Casgevy / exa-cel):</strong> معتمد من الهيئة العامة للغذاء والدواء (يناير 2024) للثلاسيميا بيتا المعتمدة على نقل الدم من عمر 12. مراكز زراعة تخصصية فقط — يُرفع لمراجعة لجنة متعددة التخصصات إن لم يُعثر على شقيق متطابق في HLA.',
   't3.c5.casgevy.scd': '<strong>علاج جيني ذاتي بتقنية كريسبر (Casgevy / exa-cel):</strong> معتمد من الهيئة العامة للغذاء والدواء (يناير 2024) لمرض الخلايا المنجلية الشديد من عمر 12. مراكز زراعة تخصصية فقط — يُرفع لمراجعة لجنة متعددة التخصصات إن لم يُعثر على شقيق متطابق في HLA.',
   't3.sign.h': 'حوكمة بوجود الطبيب في الحلقة',
@@ -1976,7 +1976,7 @@ const AR = {
   'rec.status': 'الحالة',
   'rec.record': 'سجل المريض لدى المنشأة',
   'rec.note': 'ملاحظة',
-  't2.invitation': 'رسالة التوعية',
+  't2.invitation': 'الدعوة',
   't2.channel': 'ترسلها سمات إلى أرقام يُدخلها المريض في بوابته',
   't2.basis.h': 'لماذا يشارك المريض رسالة عامة',
   't3.h1': 'فحوص الرعاية',
@@ -2010,7 +2010,7 @@ const AR = {
   'lab.flag.in': 'ضمن المجال',
   'lab.flag.micro': 'صغر الكريات',
   'lab.flag.lowfer': 'نقص حديد',
-  't2.letter.preview': 'معاينة رسالة التوعية',
+  't2.letter.preview': 'معاينة الدعوة',
   't1.spec.type': 'العينة',
   't1.spec.lab': 'المختبر',
   't1.spec.lab.v': 'مختبر المنشأة · نظام المختبر (للتوضيح)',
@@ -2064,11 +2064,11 @@ const AR = {
   'status.nocarrier': 'لا نتيجة حامل',
   'status.nocarrier.long': 'قارئ النتائج لا يُظهر نتيجة حامل — التسلسل غير مستطبّ',
   't2.gate.h': 'الحلقة العائلية غير مستطبّة',
-  't2.gate.p': 'يُظهر قارئ النتائج حالياً عدم وجود نتيجة حامل للمريض الأول. حمّل أو أدخل نتيجة حامل لتجهيز رسالة التوعية.',
-  't2.gate.toast': 'لا نتيجة حامل في الملف — لا يمكن تجهيز رسالة التوعية.',
+  't2.gate.p': 'يُظهر قارئ النتائج حالياً عدم وجود نتيجة حامل للمريض الأول. حمّل أو أدخل نتيجة حامل لتجهيز الدعوة.',
+  't2.gate.toast': 'لا نتيجة حامل في الملف — لا يمكن تجهيز الدعوة.',
   't2.proband.ehr': 'قارئ النتائج اليوم ({assay}): {verdict}. HbA2 \u200f{hba2}% · HbS \u200f{hbs}% · MCV \u200f{mcv} فمتولتر.',
   't2.proband.note.na': 'دون نتيجة حامل لا يوجد ما يُتسلسل. غيّر النتيجة في قارئ النتائج.',
-  't2.hero.h': 'رسالة توعية عامة ترسلها سمات بموافقة المريض',
+  't2.hero.h': 'دعوة عامة ترسلها سمات بموافقة المريض',
   't2.hero.p': 'تُحدَّد بدور القرابة فقط. لا تتضمن الرسالة اسمًا ولا نتيجة، والمريض يقرر إرسالها.',
   't2.hero.proband': 'المريض الأول',
   't3.hero.h': '{act} فحوص تحتاج إجراءً اليوم',
@@ -2088,9 +2088,9 @@ const AR = {
   'delivery.authority': 'ترسلها سمات برابط',
   'delivery.self': 'نسخة مطبوعة للاطلاع',
   't2.prepare_one': 'إدراج في صفحة الرابط',
-  't2.prepare_all': 'طباعة رسالة التوعية لتسليمها للمريض ({n} أدوار)',
+  't2.prepare_all': 'طباعة الدعوة لتسليمها للمريض ({n} أدوار)',
   't2.copy.self': 'نسخ النص للطباعة',
-  'toast.prepared': 'طُبعت نسخة من رسالة التوعية ليطّلع عليها المريض. الأدوار المشمولة: {who}. وترسلها سمات إلى الأرقام التي يُدخلها فقط. (محاكاة.)',
+  'toast.prepared': 'طُبعت نسخة من الدعوة ليطّلع عليها المريض. الأدوار المشمولة: {who}. وترسلها سمات إلى الأرقام التي يُدخلها فقط. (محاكاة.)',
   'status.prepared': 'مطبوعة · لدى المريض',
   'status.prepared.long': 'سُلّمت للمريض نسخة مطبوعة للاطلاع، وترسل سمات الرسالة إلى الأرقام التي يُدخلها فقط',
   'status.booked': 'سجّل بنفسه · حجز موعدًا',
@@ -2121,8 +2121,8 @@ const AR = {
   't3.hero.fac.peripheral.thal': 'مستشفى طرفي: رنين T2* القلبي غير متاح هنا — يوجّه الفيريتين الاستخلاب اليوم ويُحال الفحص خارجياً.',
   't3.hero.fac.tertiary.scd': 'مركز تخصصي: يمكن إنجاز كل فحوص ASH / NHLBI، بما فيها الدوبلر عبر الجمجمة، في الموقع اليوم.',
   't3.hero.fac.peripheral.scd': 'مستشفى طرفي: لا مشغّل دوبلر — يبقى الهيدروكسي يوريا ونقل الدم على الهدف اليوم ويُحال الدوبلر خارجياً.',
-  // B2B (Nov 2026): awareness message tracking and role-tree wording
-  't2.track.letter': 'رسالة التوعية',
+  // B2B (Nov 2026): invitation tracking and role-tree wording
+  't2.track.letter': 'الدعوة',
   't2.track.letter.none': 'لم تُجهَّز بعد',
   't2.track.letter.link': 'جُهّزت · في بوابة المستفيد مع الرابط الخاص',
   't2.track.letter.print': 'جُهّزت · طُبعت وسلّمها المستشار للمريض',
@@ -2137,12 +2137,12 @@ const AR = {
   't2.consent.rec': 'تسجيل موافقة المريض المكتوبة الموقّعة على إشعار الأسرة',
   't2.consent.hint': 'اختيارية ويمكن سحبها. لا تُسجَّل إلا بعد توقيع المريض، وتوقيعها عند إغلاق جلسة الاستشارة عن بُعد يسجّلها هنا أيضًا.',
   't2.consent.why': 'غير متاح حتى تُسجَّل موافقة المريض المكتوبة على إشعار الأسرة.',
-  'toast.consent.rec': 'سُجّلت الموافقة المكتوبة على إشعار الأسرة، ويمكن الآن تجهيز رسالة التوعية.',
-  'toast.consent.off': 'سُحبت الموافقة. لا يمكن تجهيز رسالة التوعية حتى تُسجَّل الموافقة من جديد.',
-  't2.rt.next': 'خطوة لاحقة · أبناء العمومة والخؤولة: غير معنيّين في الجولة الأولى؛ تُقدَّم لهم رسالة التوعية فقط بعد أن يتبيّن أن والدهم أو والدتهم (عمّ المريض أو عمّته أو خاله أو خالته) يحمل الصفة',
+  'toast.consent.rec': 'سُجّلت الموافقة المكتوبة على إشعار الأسرة، ويمكن الآن تجهيز الدعوة.',
+  'toast.consent.off': 'سُحبت الموافقة. لا يمكن تجهيز الدعوة حتى تُسجَّل الموافقة من جديد.',
+  't2.rt.next': 'خطوة لاحقة · أبناء العمومة والخؤولة: غير معنيّين في الجولة الأولى؛ تُقدَّم لهم الدعوة فقط بعد أن يتبيّن أن والدهم أو والدتهم (عمّ المريض أو عمّته أو خاله أو خالته) يحمل الصفة',
   't2.track.next': 'خطوة لاحقة',
-  't2.track.next.v': '{roles}: تُقدَّم رسالة التوعية فقط بعد أن يتبيّن أن الوالد أو الوالدة (عمّ المريض أو عمّته أو خاله أو خالته) يحمل الصفة.',
-  't2.track.next.ready': '{roles}: تبيّن أن الوالد أو الوالدة (عمّ المريض أو عمّته أو خاله أو خالته) يحمل الصفة، فيمكن الآن تقديم رسالة التوعية.',
+  't2.track.next.v': '{roles}: تُقدَّم الدعوة فقط بعد أن يتبيّن أن الوالد أو الوالدة (عمّ المريض أو عمّته أو خاله أو خالته) يحمل الصفة.',
+  't2.track.next.ready': '{roles}: تبيّن أن الوالد أو الوالدة (عمّ المريض أو عمّته أو خاله أو خالته) يحمل الصفة، فيمكن الآن تقديم الدعوة.',
   't2.rt.note': 'بالأدوار فقط، كما يراها المريض: لا أسماء ولا أعمار ولا نتائج ولا سجلات للأقارب. لا تُحفظ أي شجرة أسرة معرَّفة، ولا يظهر القريب مسجّلًا إلا إذا سجّل بنفسه ووافق على الربط.',
 };
 // ==== js/i18n.js ====
@@ -2452,9 +2452,9 @@ function legendGlyph(kind) {
   }
 }
 // ==== js/views/letter.js ====
-// Awareness message text (content, not UI chrome). Sender × tone × language.
+// Invitation text (content, not UI chrome). Sender × tone × language.
 // B2B: the letter contains no patient name, no result and no offer; the patient decides whether to send it.
-// Internal sender tokens kept: 'moh' = awareness message in the provider's name, counsellor-signed; 'cluster' = the patient's own message.
+// Internal sender tokens kept: 'moh' = invitation in the provider's name, counsellor-signed; 'cluster' = the patient's own message.
 
 const SENDER = {
   moh: {
@@ -2475,17 +2475,17 @@ const SIGN_BLOCK = {
   en: 'With regards,\nGenetic counsellor — [name and signature]\nGenetic counselling service, Mithal Specialist Hospital (illustrative name)',
 };
 
-// Awareness message in the provider's name (default). Issued by the genetic counselling service; general wording only.
+// Invitation in the provider's name (default). Issued by the genetic counselling service; general wording only.
 const BODY = {
   official: {
     ar: {
-      headline: 'رسالة التوعية — معلومات عن فحص صفات الدم الوراثية',
-      para: s => `تظهر لك هذه الصفحة بعد أن قبلت رسالة التوعية من سمات ووافقت بنفسك، وقد أعدّتها ${s}. تنتشر في بعض الأسر صفات دم وراثية شائعة، مثل صفة الثلاسيميا وصفة الخلايا المنجلية. وحامل الصفة سليم في العادة، لكن معرفتها تفيد عند التخطيط للزواج والإنجاب. ويمكن التحقق منها بفحص دم بسيط (صورة الدم الكاملة CBC مع الفحص التأكيدي HPLC) في أي مختبر طبي مرخّص.`,
+      headline: 'الدعوة — معلومات عن فحص صفات الدم الوراثية',
+      para: s => `تظهر لك هذه الصفحة بعد أن قبلت الدعوة من سمات ووافقت بنفسك، وقد أعدّتها ${s}. تنتشر في بعض الأسر صفات دم وراثية شائعة، مثل صفة الثلاسيميا وصفة الخلايا المنجلية. وحامل الصفة سليم في العادة، لكن معرفتها تفيد عند التخطيط للزواج والإنجاب. ويمكن التحقق منها بفحص دم بسيط (صورة الدم الكاملة CBC مع الفحص التأكيدي HPLC) في أي مختبر طبي مرخّص.`,
       privacy: 'لا تتضمن هذه الرسالة اسم أي مريض ولا أي نتيجة فحص، ولا تحمل أي عرض. وإن رغبت، يمكنك حجز الفحص في المكان الذي تختاره، وتبقى نتيجتك خاصة بك.',
     },
     en: {
-      headline: 'Awareness message — information about testing for inherited blood traits',
-      para: s => `You see this page after accepting SIMAT’s awareness message and giving your own consent. It was prepared by ${s}. Some inherited blood traits, such as thalassaemia trait and sickle cell trait, are common in families. A person who carries a trait is usually healthy, but knowing about it helps when planning marriage and children. It can be checked with a simple blood test (a complete blood count with a confirmatory HPLC) at any licensed laboratory.`,
+      headline: 'Invitation — information about testing for inherited blood traits',
+      para: s => `You see this page after accepting SIMAT’s invitation and giving your own consent. It was prepared by ${s}. Some inherited blood traits, such as thalassaemia trait and sickle cell trait, are common in families. A person who carries a trait is usually healthy, but knowing about it helps when planning marriage and children. It can be checked with a simple blood test (a complete blood count with a confirmatory HPLC) at any licensed laboratory.`,
       privacy: 'This letter contains no patient name, no result and no offer. If you wish, you can book the test wherever you choose; your result stays private to you.',
     },
   },
@@ -2718,7 +2718,7 @@ function updateTab1(root) {
 }
 // ==== js/views/tab2.js ====
 // Screen 2 — Family loop. The pedigree is the dominant object; counts sit under it. Below: the selected relative's
-// record with the cascade timeline, and the awareness message the patient shares himself (the letter opens on demand).
+// record with the cascade timeline, and the invitation the patient shares himself (the letter opens on demand).
 // Simulated: nothing is sent anywhere, and the provider never contacts a relative.
 
 
@@ -3227,7 +3227,7 @@ const TX = {
   'k.mdt': ['Virtual care review', 'مراجعة رعاية افتراضية'],
   'k.relative': ['Self-registered relative: own result', 'قريب سجّل بنفسه: نتيجته الخاصة'],
 
-  'p.disclose': ['Explain the result, inheritance and options with equal weight; record understanding and the patient’s written consent to family notification through an awareness message he shares himself.', 'شرح النتيجة وطريقة الوراثة والخيارات بوزن متساوٍ، وتسجيل الفهم، وموافقة المريض المكتوبة على إشعار الأسرة برسالة توعية ترسلها سمات.'],
+  'p.disclose': ['Explain the result, inheritance and options with equal weight; record understanding and the patient’s written consent to family notification through an invitation he shares himself.', 'شرح النتيجة وطريقة الوراثة والخيارات بوزن متساوٍ، وتسجيل الفهم، وموافقة المريض المكتوبة على إشعار الأسرة بدعوة ترسلها سمات.'],
   'p.suspect': ['A routine blood count suggests a trait. Explain why one confirmatory test comes before any counselling, and order it.', 'تشير صورة الدم الروتينية إلى الصفة. شرح سبب إجراء فحص تأكيدي واحد قبل أي استشارة، وطلبه.'],
   'p.affected': ['The result shows a disease, not a trait. Explain it, start the haematology pathway, then counsel on inheritance.', 'النتيجة تُظهر مرضًا لا صفة. شرحه، وبدء مسار أمراض الدم، ثم الاستشارة في الوراثة.'],
   'p.none': ['This result does not call for genetic counselling. A plain-language message is sent; the patient can still ask for a session.', 'هذه النتيجة لا تستدعي استشارة وراثية. تُرسل رسالة بلغة واضحة، ويبقى للمريض أن يطلب جلسة.'],
@@ -3239,8 +3239,8 @@ const TX = {
   'p.mdt.peripheral': ['The local branch has no {img}. The patient stays with her local team; the haematologist from the tertiary hospital in the provider’s network joins by video instead of a 300-km trip.', 'لا يتوفر {img} في الفرع المحلي. تبقى المريضة مع فريقها المحلي، وينضم طبيب الدم من المستشفى المرجعي في شبكة المنشأة بالفيديو بدل سفر 300 كم.'],
   'p.relative': ['He registered himself through the private link and booked his test; his confirmatory result is out. It is his alone: explain it without referring to anyone else in the family.', 'سجّل بنفسه عبر الرابط الخاص وحجز فحصه، وصدرت نتيجته التأكيدية، وهي له وحده: شرحها دون الإشارة إلى أي فرد آخر في الأسرة.'],
   'p.relative.wait': ['Opens only if he registers himself through the private link, books a test and his result is out. Current stage: {stage}.', 'لا تُفتح إلا إذا سجّل بنفسه عبر الرابط الخاص وحجز فحصًا وصدرت نتيجته. المرحلة الحالية: {stage}.'],
-  'stage.none': ['awareness message not prepared yet', 'لم تُجهَّز رسالة التوعية بعد'],
-  'stage.invited': ['awareness message with the patient', 'رسالة التوعية لدى المريض'],
+  'stage.none': ['invitation not prepared yet', 'لم تُجهَّز الدعوة بعد'],
+  'stage.invited': ['invitation with the patient', 'الدعوة لدى المريض'],
   'stage.booked': ['registered himself and booked', 'سجّل بنفسه وحجز موعدًا'],
 
   // People
@@ -3377,8 +3377,8 @@ const TX = {
   'chance.kid.car': ['Carrier', 'حامل'],
   'chance.kid.clear': ['Not a carrier', 'غير حامل'],
   'chance.note': ['The same chance in every pregnancy. Each option is shown with equal weight.', 'الاحتمال نفسه في كل حمل، وكل خيار يُعرض بوزن متساوٍ.'],
-  'tree.p': ['Relatives who may carry the same trait. If you choose, you can share an awareness message with them; it contains no name and no result.', 'أقارب قد يحملون الصفة نفسها. إن شئت، يمكنك مشاركتهم رسالة توعية لا تتضمن اسمًا ولا نتيجة، والقرار لك.'],
-  'tree.next': ['Cousins are a next step: not concerned in the first round; they are offered the awareness message only after their own parent (your aunt or uncle) is found to carry the trait.', 'أبناء العمومة والخؤولة خطوة لاحقة: غير معنيّين في الجولة الأولى، وتُقدَّم لهم رسالة التوعية فقط بعد أن يتبيّن أن والدهم أو والدتهم (عمّك أو عمّتك أو خالك أو خالتك) يحمل الصفة.'],
+  'tree.p': ['Relatives who may carry the same trait. If you choose, you can share an invitation with them; it contains no name and no result.', 'أقارب قد يحملون الصفة نفسها. إن شئت، يمكنك مشاركتهم دعوة لا تتضمن اسمًا ولا نتيجة، والقرار لك.'],
+  'tree.next': ['Cousins are a next step: not concerned in the first round; they are offered the invitation only after their own parent (your aunt or uncle) is found to carry the trait.', 'أبناء العمومة والخؤولة خطوة لاحقة: غير معنيّين في الجولة الأولى، وتُقدَّم لهم الدعوة فقط بعد أن يتبيّن أن والدهم أو والدتهم (عمّك أو عمّتك أو خالك أو خالتك) يحمل الصفة.'],
   'cap.h': ['Live captions', 'الترجمة النصية الفورية'],
 
   // Agenda items
@@ -3388,7 +3388,7 @@ const TX = {
   'a.questions': ['The patient’s own questions', 'أسئلة المريض نفسه'],
   'a.teach': ['Teach-back: patient explains it in his words', 'إعادة الشرح: يشرحها المريض بكلماته'],
   'a.decide': ['“Do you have what you need to decide?”', '«هل لديك ما تحتاجه لتقرر؟»'],
-  'a.family': ['Relatives: consent to family notification (awareness message)', 'الأقارب: الموافقة على إشعار الأسرة (رسالة التوعية)'],
+  'a.family': ['Relatives: consent to family notification (invitation)', 'الأقارب: الموافقة على إشعار الأسرة (الدعوة)'],
   'a.next': ['Next steps and summary', 'الخطوات التالية والملخص'],
   'a.why_confirm': ['Why one confirmatory test comes first', 'لماذا الفحص التأكيدي أولًا'],
   'a.order': ['Order the confirmatory test', 'طلب الفحص التأكيدي'],
@@ -3403,7 +3403,7 @@ const TX = {
   'a.review_img': ['Imaging: done or referred', 'التصوير: أُجري أم يُحال'],
   'a.plan': ['Plan agreed by the haematologist', 'خطة يعتمدها طبيب الدم'],
   'a.assent': ['Her own questions, without her mother if she wants', 'أسئلتها هي، دون والدتها إن رغبت'],
-  'a.privacy_r': ['Why the awareness message named no one', 'لماذا لم تذكر رسالة التوعية أحدًا'],
+  'a.privacy_r': ['Why the invitation named no one', 'لماذا لم تذكر الدعوة أحدًا'],
   'say.result': ['“So I’m not sick, I just carry it?”', '«يعني أنا مو مريض، بس أحمل الصفة؟»'],
   'say.inherit': ['“And if my fiancée carries it too?”', '«وإذا خطيبتي تحمله بعد؟»'],
   'say.options': ['“Nobody is telling me what to do, right?”', '«محد بيقول لي وش أسوي، صح؟»'],
@@ -3434,7 +3434,7 @@ const TX = {
   'd.not': ['Not yet', 'ليس بعد'],
   'd.note': ['This answer alone counts toward the provider’s de-identified “informed decision” quality indicator. The decision itself is never recorded.', 'هذه الإجابة وحدها تُحسب في مؤشر الجودة «القرار المستنير» لدى المنشأة دون هوية، ولا يُسجَّل القرار نفسه أبدًا.'],
   'o.h': ['Actions from this session', 'إجراءات هذه الجلسة'],
-  'o.consent_inv': ['Patient’s written consent to family notification through an awareness message he shares himself', 'موافقة المريض المكتوبة على إشعار الأسرة برسالة توعية ترسلها سمات'],
+  'o.consent_inv': ['Patient’s written consent to family notification through an invitation he shares himself', 'موافقة المريض المكتوبة على إشعار الأسرة بدعوة ترسلها سمات'],
   'o.consent_inv.d': ['Signed via Nafath (simulated). Optional and withdrawable; the provider contacts no relative.', 'تُوقَّع عبر نفاذ (محاكاة)، وهي اختيارية ويمكن سحبها، ولا تتواصل المنشأة مع أي قريب.'],
   'o.portal': ['Send summary to My SIMAT (patient portal)', 'إرسال الملخص إلى بوابة المستفيد'],
   'o.couple': ['Book a couple session for when the partner’s result arrives', 'حجز جلسة مشتركة عند صدور نتيجة الطرف الآخر'],
@@ -3496,7 +3496,7 @@ const TX = {
 const RT2X = {
   p1: ['The family is shown with roles only, the same view the patient has.', 'تُعرض الأسرة بالأدوار فقط، بالصورة نفسها التي يراها المريض.'],
   l1: ['No relative’s name, age, result or medical record is shown to the clinical team.', 'لا يظهر للفريق السريري اسم أي قريب ولا عمره ولا نتيجته ولا سجله الطبي.'],
-  l2: ['A gold dot marks the roles concerned by this result. An awareness message reaches them only if the patient shares it.', 'النقطة الذهبية تعني أن الدور معنيّ بهذه النتيجة، ولا تصله رسالة التوعية إلا إذا شاركها المريض.'],
+  l2: ['A gold dot marks the roles concerned by this result. An invitation reaches them only if the patient shares it.', 'النقطة الذهبية تعني أن الدور معنيّ بهذه النتيجة، ولا تصله الدعوة إلا إذا شاركها المريض.'],
   l3: ['The counts above are totals only and point to no one.', 'الأعداد أعلاه إجمالية فقط ولا تشير إلى أحد.'],
   p2: ['No identified family tree is kept. A relative appears as registered only if he registered himself and consented to linking.', 'لا تُحفظ أي شجرة أسرة معرَّفة، ولا يظهر القريب مسجّلًا إلا إذا سجّل بنفسه ووافق على الربط.'],
 };
@@ -3651,8 +3651,8 @@ function aidHtml(x, aid) {
 function sumDraft(x) {
   const cond = condName(), ar = state.lang === 'ar';
   const D = {
-    disclose: ar ? `ناقشنا اليوم نتيجتك: أنت تحمل صفة ${cond}، وأنت سليم. شرحنا طريقة الوراثة، وأن الاحتمال لأبنائك يعتمد على نتيجة خطيبتك التي تصل ضمن طلب فحص ما قبل الزواج نفسه. عرضنا كل الخيارات بوزن متساوٍ، والقرار لكما. وسجّلنا موافقتك المكتوبة على إشعار الأسرة: رسالة التوعية في بوابتك لا تتضمن اسمًا ولا نتيجة، وأنت تقرر إرسالها.`
-                 : `Today we discussed your result: you carry the ${cond} trait and you are healthy. We explained how it is inherited and that the chance for your children depends on your fiancée’s result, which arrives through the same premarital request. We went through every option with equal weight; the decision is yours together. Your written consent to family notification is recorded: the awareness message in your portal contains no name and no result, and you decide whether to send it.`,
+    disclose: ar ? `ناقشنا اليوم نتيجتك: أنت تحمل صفة ${cond}، وأنت سليم. شرحنا طريقة الوراثة، وأن الاحتمال لأبنائك يعتمد على نتيجة خطيبتك التي تصل ضمن طلب فحص ما قبل الزواج نفسه. عرضنا كل الخيارات بوزن متساوٍ، والقرار لكما. وسجّلنا موافقتك المكتوبة على إشعار الأسرة: الدعوة في بوابتك لا تتضمن اسمًا ولا نتيجة، وأنت تقرر إرسالها.`
+                 : `Today we discussed your result: you carry the ${cond} trait and you are healthy. We explained how it is inherited and that the chance for your children depends on your fiancée’s result, which arrives through the same premarital request. We went through every option with equal weight; the decision is yours together. Your written consent to family notification is recorded: the invitation in your portal contains no name and no result, and you decide whether to send it.`,
     suspect: ar ? `تشير صورة دمك الروتينية إلى صفة ${cond}. طلبنا فحصًا تأكيديًا واحدًا في أقرب مختبر، وسنناقش النتيجة معك فور صدورها.`
                 : `Your routine blood count suggests the ${cond} trait. We ordered one confirmatory test at the nearest lab and will go through the result with you as soon as it is out.`,
     affected: ar ? `أظهرت نتيجتك ${cond} نفسه، لا الصفة فقط. أحلناك إلى عيادة أمراض الدم، وشرحنا طريقة الوراثة وما يعنيه ذلك لأقاربك.`

@@ -1,5 +1,5 @@
 /* SIMAT Result desk: the contracted provider's staff take one genetic result from the laboratory system to a
-   awareness message the patient passes on himself (B2B spec §4). Roles only: the provider never requests, stores or
+   invitation the patient passes on himself (B2B spec §4). Roles only: the provider never requests, stores or
    uses a relative's name or contact details, and never messages a relative. Which roles are concerned comes from
    the generic engine (js/kinship.js) and the condition records (js/conditions-data.js).
    Ids prefixed "rd-", storage keys prefixed "simat-rd-", global window.SIMAT_RD (used by the guided tour).
@@ -42,13 +42,13 @@
   var TESTS = { premarital: ['فحص ما قبل الزواج لدى المنشأة', 'Premarital screening at the provider'], diag: ['فحص حمل صفة أو فحص تشخيصي', 'Carrier or diagnostic test'], newborn: ['تشخيص مؤكَّد بعد فحص المولود (فحص العرق واختبار CFTR)', 'Diagnosis confirmed after newborn screening (sweat test and CFTR testing)'] };
   var SEX = { M: ['ذكر', 'Male'], F: ['أنثى', 'Female'] };
   var STATUS = { carrier: ['حامل للصفة', 'Carrier'], affected: ['مصاب', 'Affected'] };
-  var STEPS = [['النتيجة', 'Result', 'report'], ['موافقة المريض', 'Patient consent', 'shield'], ['الأسرة بالأدوار', 'Family, by role', 'family'], ['الأدوار المعنية', 'Roles concerned', 'users'], ['رسالة التوعية', 'Awareness message', 'message'], ['التأكيد', 'Confirmation', 'check']];
+  var STEPS = [['النتيجة', 'Result', 'report'], ['موافقة المريض', 'Patient consent', 'shield'], ['الأسرة بالأدوار', 'Family, by role', 'family'], ['الأدوار المعنية', 'Roles concerned', 'users'], ['الدعوة', 'Invitation', 'message'], ['التأكيد', 'Confirmation', 'check']];
   /* the cousins rule (spec §8), worded as in the provider console */
   var COUSINS = ['أبناء العمومة والخؤولة (الدرجة الثالثة)', 'First cousins (third degree)'];
   var COUSIN_WHEN = ['فقط بعد أن يتبيّن أن والدهم أو والدتهم (عمّ المريض أو عمّته أو خاله أو خالته) يحمل الصفة', 'only after their own parent (the patient’s aunt or uncle) is found to carry the trait'];
   /* engine action → what the desk does for that role */
   var ACT = {
-    request_contact: ['رسالة توعية لهذا الدور', 'Awareness message for this role', 'y', 'message'],
+    request_contact: ['دعوة لهذا الدور', 'Invitation for this role', 'y', 'message'],
     guardian_route: ['عبر وليّ الأمر والطبيب', 'Through the guardian and doctor', 'y', 'message'],
     premarital_screening: ['يُفحص في طلب الفحص قبل الزواج نفسه · لا رسالة', 'Tested in the same premarital screening request · no message', 'p', 'ring'],
     clinical_review: ['مراجعة سريرية أولًا · لا رسالة قبلها', 'Clinical review first · no message before it', 'p', 'stethoscope'],
@@ -127,7 +127,7 @@
     return 'FL-' + c + '-' + ('0' + (h % 90 + 10)).slice(-2);
   }
 
-  /* ---------- the awareness message: the provider console's #pc-letter wording, one letter for the whole site ---------- */
+  /* ---------- the invitation: the provider console's #pc-letter wording, one letter for the whole site ---------- */
   var LETTER = {
     'beta-thalassaemia': { ar: 'الثلاسيميا بيتا اضطراب وراثي شائع في الدم. كثير من الناس يحملون صفتها دون أن تظهر عليهم أي أعراض.', en: 'β-thalassaemia is a common inherited blood condition. Many people carry its trait without any symptoms.' },
     'sickle-cell-disease': { ar: 'فقر الدم المنجلي اضطراب وراثي شائع في الدم. كثير من الناس يحملون صفته دون أن تظهر عليهم أي أعراض.', en: 'Sickle cell disease is a common inherited blood condition. Many people carry its trait without any symptoms.' },
@@ -140,19 +140,19 @@
   };
   function letter(c, link, guardian) {
     var t = TY(), x = LETTER[c.id] || LETTER['beta-thalassaemia'], tl = c.id === 'cystic-fibrosis' ? TESTLINE.cftr : TESTLINE.hb;
-    var sms = '<div class="letter" dir="rtl" lang="ar"><div class="lh"><span class="org">الخطوة 1 · رسالة نصية من سمات</span></div><p>سمات: رسالة توعية صحية. فحص بسيط يبيّن إن كنت تحمل صفة وراثية شائعة في المملكة. هذه الرسالة لا تذكر اسم أحد ولا أي حالة أو نتيجة. إن رغبت افتح رابطك الخاص ووافق بنفسك: <span class="pc-link">[' + link + ']</span>. وإن لم ترغب فتجاهلها، ولن يُسجَّل عنك شيء.</p></div>' +
-      '<div class="letter" dir="ltr" lang="en"><div class="lh"><span class="org">Step 1 · text message from SIMAT</span></div><p>SIMAT: a health awareness message. A simple test can show whether you carry a common inherited trait. This message names no one and states no condition or result. If you wish, open your private link and give your own consent: <span class="pc-link">[' + link + ']</span>. If not, ignore it and nothing about you is recorded.</p></div>';
+    var sms = '<div class="letter" dir="rtl" lang="ar"><div class="lh"><span class="org">الخطوة 1 · رسالة نصية من سمات</span></div><p>سمات: دعوة صحية. فحص بسيط يبيّن إن كنت تحمل صفة وراثية شائعة في المملكة. هذه الرسالة لا تذكر اسم أحد ولا أي حالة أو نتيجة. إن رغبت افتح رابطك الخاص ووافق بنفسك: <span class="pc-link">[' + link + ']</span>. وإن لم ترغب فتجاهلها، ولن يُسجَّل عنك شيء.</p></div>' +
+      '<div class="letter" dir="ltr" lang="en"><div class="lh"><span class="org">Step 1 · text message from SIMAT</span></div><p>SIMAT: a health invitation. A simple test can show whether you carry a common inherited trait. This message names no one and states no condition or result. If you wish, open your private link and give your own consent: <span class="pc-link">[' + link + ']</span>. If not, ignore it and nothing about you is recorded.</p></div>';
     return '<div class="letters" id="rd-letter-preview">' + sms + '<div class="letter" dir="rtl" lang="ar"><div class="lh"><span class="org">الخطوة 2 · صفحة الرابط الخاص، تُفتح بعد موافقة القريب · ' + t.nameAr + '</span><span>رقم الرابط: <span class="pc-link">' + link + '</span></span></div>' +
       (guardian ? '<p class="rd-guard">لعناية وليّ الأمر</p>' : '') +
       '<p><b>السلام عليكم ورحمة الله،</b></p>' +
-      '<p>فتحت هذه الصفحة بعد أن قبلت رسالة التوعية ووافقت بنفسك. وصلتك الرسالة لأن أحد أفراد أسرتك وافق على إرسالها بعد استشارة وراثية. لا تذكر هذه الصفحة اسم أي شخص ولا نتيجة أي فحص.</p>' +
+      '<p>فتحت هذه الصفحة بعد أن قبلت الدعوة ووافقت بنفسك. وصلتك الرسالة لأن أحد أفراد أسرتك وافق على إرسالها بعد استشارة وراثية. لا تذكر هذه الصفحة اسم أي شخص ولا نتيجة أي فحص.</p>' +
       '<p>' + x.ar + ' ومعرفة ما إذا كنت تحمل الصفة تساعدك على اتخاذ قرارات مستنيرة بشأن صحتك وأسرتك.</p>' + tl.ar +
       '<p>هذه المعلومات لا تعني أنك مصاب بأي مرض.</p>' +
       '<p class="ft">الرابط الخاص: <span class="pc-link">[' + link + ']</span> · للاستفسار: خط رعاية المرضى لدى المنشأة [الرقم]</p></div>' +
       '<div class="letter" dir="ltr" lang="en"><div class="lh"><span class="org">Step 2 · private link page, opens after the relative consents · ' + t.nameEn + '</span><span>Link no. <span class="pc-link">' + link + '</span></span></div>' +
       (guardian ? '<p class="rd-guard">For the attention of the guardian</p>' : '') +
       '<p><b>Dear reader,</b></p>' +
-      '<p>You opened this page after accepting the awareness message and giving your own consent. The message reached you because a member of your family agreed to it being sent after a genetic counselling session. This page names no one and states no test result.</p>' +
+      '<p>You opened this page after accepting the invitation and giving your own consent. The message reached you because a member of your family agreed to it being sent after a genetic counselling session. This page names no one and states no test result.</p>' +
       '<p>' + x.en + ' Knowing whether you carry the trait helps you make informed decisions about your health and your family.</p>' + tl.en +
       '<p>This information does not mean you have any condition.</p>' +
       '<p class="ft">Private link: <span class="pc-link">[' + link + ']</span> · Questions: the provider’s patient-care line [number]</p></div></div>';
@@ -173,7 +173,7 @@
   }
   function demoChip() { return '<span class="chip crit rd-demo">' + ic('alert') + L('سجلّ للعرض · ليس للاستخدام السريري', 'Demo record · not for clinical use') + '</span>'; }
   function nothingSent() {
-    return note('privacy', 'لم يطلب موظف المنشأة ولم يسجّل اسم أي قريب ولا رقمه. المريض هو من يقرّر في بوابته لمن تُرسل رسالة التوعية، ويُدخل الأرقام بنفسه، وترسلها سمات.', 'Provider staff neither asked for nor recorded any relative’s name or number. The patient decides in his own portal who receives the awareness message and enters the numbers himself, and SIMAT sends it.', 'rd-sent', 'rd-nothing-sent');
+    return note('privacy', 'لم يطلب موظف المنشأة ولم يسجّل اسم أي قريب ولا رقمه. المريض هو من يقرّر في بوابته لمن تُرسل الدعوة، ويُدخل الأرقام بنفسه، وترسلها سمات.', 'Provider staff neither asked for nor recorded any relative’s name or number. The patient decides in his own portal who receives the invitation and enters the numbers himself, and SIMAT sends it.', 'rd-sent', 'rd-nothing-sent');
   }
   function stepper() {
     return '<div class="steps rd-steps" id="rd-steps">' + STEPS.map(function (s, i) {
@@ -228,8 +228,8 @@
       return radio('rd-res', r.id, state.res, '<span class="mono">' + r.id + '</span> · ' + condName(c), sub + (pend.indexOf(r.id) > -1 ? ' <span class="chip warn">' + ic('clock') + L('قرار معلّق', 'Decision pending') + '</span>' : '') + (front() ? (c.status === 'demo' ? ' ' + demoChip() : '') : ' ' + reviewChip(c)));
     }).join('') + '</div>';
     var from = state.from ? note('report', 'فُتح من صندوق النتائج في لوحة المنشأة: ' + S.esc(state.from) + '. اختيرت النتيجة التوضيحية المطابقة للحالة والنتيجة.', 'Opened from the results inbox in the provider console: ' + S.esc(state.from) + '. The matching illustrative result for the condition and finding is selected.', '', 'rd-from') : '';
-    var views = note(front() ? 'lock' : 'eye', front() ? 'عرض الاستقبال: تظهر الأدوار والخطوات فقط، دون اسم الحالة ودون الاحتمالات. يمكن طباعة رسالة التوعية للمريض دون عرض نصّها.' : 'عرض كادر النتائج والاستشارة: يظهر اسم الحالة والاحتمالات وسبب كل دور. غيّر «العرض» في الأعلى لترى ما يراه موظف الاستقبال.',
-      front() ? 'Front-desk view: roles and steps only, without the condition name or the chances. The awareness message can be printed for the patient without showing its text.' : 'Results and counselling staff view: the condition name, the chances and the reason for each role are shown. Change “View” at the top to see what the front desk sees.', front() ? 'warn' : '', 'rd-view-note');
+    var views = note(front() ? 'lock' : 'eye', front() ? 'عرض الاستقبال: تظهر الأدوار والخطوات فقط، دون اسم الحالة ودون الاحتمالات. يمكن طباعة الدعوة للمريض دون عرض نصّها.' : 'عرض كادر النتائج والاستشارة: يظهر اسم الحالة والاحتمالات وسبب كل دور. غيّر «العرض» في الأعلى لترى ما يراه موظف الاستقبال.',
+      front() ? 'Front-desk view: roles and steps only, without the condition name or the chances. The invitation can be printed for the patient without showing its text.' : 'Results and counselling staff view: the condition name, the chances and the reason for each role are shown. Change “View” at the top to see what the front desk sees.', front() ? 'warn' : '', 'rd-view-note');
     return panel('نتائج واردة من نظام المختبر', 'Results from the laboratory system', from + opts + views,
       { cls: 'span-12', id: 'rd-pick', subAr: 'من ' + TY().sysAr + ' لدى ' + TY().nameAr + ' · ست نتائج توضيحية', subEn: 'From the ' + TY().sysEn + ' at ' + TY().nameEn + ' · six illustrative results', right: SIM });
   };
@@ -264,7 +264,7 @@
       (g.second.length ? '<h3 class="rd-h">' + L('أقارب الدرجة الثانية', 'Second-degree relatives') + '</h3>' + list(g.second, 'rd-roles-second', true) +
         '<p class="t-cap" id="rd-side-hint">' + L('فحص أحد الوالدين أولًا يبيّن أيّ جانب من الأسرة معنيّ، ويمكن بعدها الاستغناء عن رسائل الجانب الآخر.', 'Testing a parent first shows which side of the family is concerned; the letters for the other side can then be dropped.') + '</p>' : '') + '</div>'
       : '<p class="pc-empty" id="rd-roles">' + L('لا يوجد دور معنيّ برسالة في هذه الجولة.', 'No role is concerned by a letter in this round.') + '</p>';
-    if (g.prem.length) first += '<h3 class="rd-h">' + L('ضمن الفحص قبل الزواج', 'Within premarital screening') + '</h3>' + list(g.prem, 'rd-prem') + '<p class="t-cap">' + L('الحالة مشمولة بفحص ما قبل الزواج: يُفحص الخطيب أو الخطيبة في الطلب نفسه، فلا تُجهَّز له رسالة توعية.', 'The condition is covered by premarital screening: the fiancé(e) is tested in the same request, so no awareness message is prepared for him or her.') + '</p>';
+    if (g.prem.length) first += '<h3 class="rd-h">' + L('ضمن الفحص قبل الزواج', 'Within premarital screening') + '</h3>' + list(g.prem, 'rd-prem') + '<p class="t-cap">' + L('الحالة مشمولة بفحص ما قبل الزواج: يُفحص الخطيب أو الخطيبة في الطلب نفسه، فلا تُجهَّز له دعوة.', 'The condition is covered by premarital screening: the fiancé(e) is tested in the same request, so no invitation is prepared for him or her.') + '</p>';
     if (g.review.length) first += '<h3 class="rd-h">' + L('يحتاج مراجعة سريرية', 'Needs clinical review') + '</h3>' + list(g.review, 'rd-review');
 
     var byVia = {}, order = [];
@@ -275,7 +275,7 @@
       var cond = vl ? L('إذا جاءت نتيجة ' + vl.ar + ' إيجابية', 'If the ' + vl.en + ' tests positive') : L('بعد مراجعة المستشار', 'After the counsellor’s review');
       return '<div class="rd-lgrp"><span class="rd-if">' + cond + '</span><ul class="rd-list rd-compact">' + K.grouped({ rows: byVia[v] }).map(groupRow).join('') + '</ul></div>';
     }).join('') + '</div>' : '<p class="pc-empty" id="rd-next">' + L('لا توجد خطوة لاحقة لهذه النتيجة.', 'No next step for this result.') + '</p>';
-    if (cousins) next += note('flow', COUSINS[0] + ': غير معنيّين في الجولة الأولى؛ تُقدَّم لهم رسالة التوعية ' + COUSIN_WHEN[0] + '.', COUSINS[1] + ': not concerned in the first round; the awareness message is offered to them ' + COUSIN_WHEN[1] + '.', '', 'rd-cousins');
+    if (cousins) next += note('flow', COUSINS[0] + ': غير معنيّين في الجولة الأولى؛ تُقدَّم لهم الدعوة ' + COUSIN_WHEN[0] + '.', COUSINS[1] + ': not concerned in the first round; the invitation is offered to them ' + COUSIN_WHEN[1] + '.', '', 'rd-cousins');
     next += note('flow', 'الفحص يتدرّج: الأقرب أولًا، ثم يتّسع فقط من كل قريب تثبت لديه النتيجة.', 'Testing moves in steps: the closest relatives first, then outward only from each relative who tests positive.');
 
     var sim = '';
@@ -304,7 +304,7 @@
   };
   V[4] = function () {
     var c = C(), g = split(result()), rows = g.letter;
-    if (!rows.length) return panel('رسالة التوعية', 'Awareness message', '<p class="pc-empty" id="rd-letters">' + L('لا رسالة في هذه الجولة: لا يوجد دور معنيّ برسالة.', 'No message in this round: no role is concerned by a message.') + '</p>', { id: 'rd-letter-panel' });
+    if (!rows.length) return panel('الدعوة', 'Invitation', '<p class="pc-empty" id="rd-letters">' + L('لا رسالة في هذه الجولة: لا يوجد دور معنيّ برسالة.', 'No message in this round: no role is concerned by a message.') + '</p>', { id: 'rd-letter-panel' });
     if (!state.letterRole || !rows.some(function (r) { return r.role === state.letterRole; })) state.letterRole = rows[0].role;
     var cur = rows.filter(function (r) { return r.role === state.letterRole; })[0];
     var copies = '<ul class="rd-copies" id="rd-letters">' + rows.map(function (r) {
@@ -319,8 +319,8 @@
     var acts = '<div class="pc-acts" id="rd-acts"><button type="button" class="cbtn' + (state.given.print ? '' : ' primary') + '" data-act="print" id="rd-print">' + ic('printer') + L('طباعة نسخة للمريض للاطلاع', 'Print a copy for the patient to read') + '</button>' +
       '<button type="button" class="cbtn' + (state.given.portal ? '' : ' primary') + '" data-act="portal" id="rd-portal">' + ic('send') + L('إتاحتها في بوابة المريض ليختار من يُبلَّغ', 'Make it available in the patient’s portal so he chooses who is told') + '</button>' + SIM +
       (state.given.print ? '<span class="chip ok">' + ic('check') + L('طُبعت', 'Printed') + '</span>' : '') + (state.given.portal ? '<span class="chip ok">' + ic('check') + L('في بوابة المريض', 'In the patient’s portal') + '</span>' : '') + '</div>';
-    return panel('نسخ لكل دور في الجولة الأولى', 'One copy per first-round role', copies + '<p class="t-cap">' + L('لكل دور رابط خاص. ترسله سمات في رسالة التوعية إلى الرقم الذي يُدخله المريض، ولا يفتح المعلومات إلا بعد موافقة القريب.', 'Each role has its own private link. SIMAT sends it in the awareness message to the number the patient enters, and it opens the information only after the relative consents.') + '</p>' + acts, { cls: 'span-5', id: 'rd-letter-list' }) +
-      panel('معاينة رسالة التوعية والرابط', 'Awareness message and link preview', preview + '<p class="pc-note">' + L('الرسالة النصية لا تذكر اسمًا ولا حالة ولا نتيجة ولا عرضًا تجاريًا. وصفحة الرابط لا تُفتح إلا بعد موافقة القريب، والفحص متاح في أي مختبر مرخّص. المريض هو من يقرّر الإرسال، والإرسال محاكاة في النموذج.', 'The text message names no one, no condition, no result and no commercial offer. The link page opens only after the relative consents, and the test is available at any licensed laboratory. The patient decides whether it is sent; sending is simulated in the demo.') + '</p>',
+    return panel('نسخ لكل دور في الجولة الأولى', 'One copy per first-round role', copies + '<p class="t-cap">' + L('لكل دور رابط خاص. ترسله سمات في الدعوة إلى الرقم الذي يُدخله المريض، ولا يفتح المعلومات إلا بعد موافقة القريب.', 'Each role has its own private link. SIMAT sends it in the invitation to the number the patient enters, and it opens the information only after the relative consents.') + '</p>' + acts, { cls: 'span-5', id: 'rd-letter-list' }) +
+      panel('معاينة الدعوة والرابط', 'Invitation and link preview', preview + '<p class="pc-note">' + L('الرسالة النصية لا تذكر اسمًا ولا حالة ولا نتيجة ولا عرضًا تجاريًا. وصفحة الرابط لا تُفتح إلا بعد موافقة القريب، والفحص متاح في أي مختبر مرخّص. المريض هو من يقرّر الإرسال، والإرسال محاكاة في النموذج.', 'The text message names no one, no condition, no result and no commercial offer. The link page opens only after the relative consents, and the test is available at any licensed laboratory. The patient decides whether it is sent; sending is simulated in the demo.') + '</p>',
         { cls: 'span-7', id: 'rd-letter-panel', subAr: 'بالعربية والإنجليزية · الخطوة 1 رسالة نصية، والخطوة 2 صفحة الرابط', subEn: 'Arabic and English · step 1 the text message, step 2 the link page' });
   };
   V[5] = function () {
@@ -331,17 +331,17 @@
     var kv = '<dl class="kv" id="rd-summary"><dt>' + L('النتيجة', 'Result') + '</dt><dd><span class="mono">' + r.id + '</span> · ' + condName(c) + '</dd>' +
       '<dt>' + L('المنشأة', 'Provider') + '</dt><dd>' + L(TY().nameAr, TY().nameEn) + ' <span class="pc-note">' + L('(اسم توضيحي)', '(illustrative name)') + '</span> · ' + L(TY().ar, TY().en) + '</dd>' +
       '<dt>' + L('الموافقة', 'Consent') + '</dt><dd>' + L('مكتوبة، قابلة للسحب في أي وقت', 'Written, can be withdrawn at any time') + '</dd>' +
-      '<dt>' + L('رسائل التوعية المجهّزة', 'Awareness messages prepared') + '</dt><dd><bdi dir="ltr">' + n + '</bdi>' + (n ? ' · ' + g.letter.map(function (x) { return LL(x.label); }).join(' · ') : '') + '</dd>' +
+      '<dt>' + L('الدعوات المجهّزة', 'Invitations prepared') + '</dt><dd><bdi dir="ltr">' + n + '</bdi>' + (n ? ' · ' + g.letter.map(function (x) { return LL(x.label); }).join(' · ') : '') + '</dd>' +
       '<dt>' + L('ما أُعطي للمريض', 'Given to the patient') + '</dt><dd>' + (given.length ? given.join(' · ') : L('لا شيء بعد', 'Nothing yet')) + '</dd>' +
       '<dt>' + L('الخطوة التالية', 'Next step') + '</dt><dd>' + L('أبناء العمومة والخؤولة والأدوار دون حدّ الدعوة تُعرض فقط بعد أن تأتي نتيجة قريب أقرب إيجابية', 'First cousins and roles below the cut-off are offered only after a closer relative tests positive') + '</dd></dl>';
     return panel('ما سُلّم للمريض', 'What was given to the patient', kv + '<div id="rd-confirm"></div>' + nothingSent() +
-      note('family', 'القريب الذي يقبل رسالة التوعية يفتح رابطه الخاص ويوافق بنفسه، ثم يرى الفحص المقترح ويُجريه في أي مختبر مرخّص. يرى المريض في بوابته عدد من وافقوا فقط، لا هوياتهم.', 'A relative who accepts the awareness message opens his private link and gives his own consent, then sees the suggested test and can have it at any licensed laboratory. The patient sees in his portal only how many consented, not who.'), { cls: 'span-12', id: 'rd-done' }) + banner(c);
+      note('family', 'القريب الذي يقبل الدعوة يفتح رابطه الخاص ويوافق بنفسه، ثم يرى الفحص المقترح ويُجريه في أي مختبر مرخّص. يرى المريض في بوابته عدد من وافقوا فقط، لا هوياتهم.', 'A relative who accepts the invitation opens his private link and gives his own consent, then sees the suggested test and can have it at any licensed laboratory. The patient sees in his portal only how many consented, not who.'), { cls: 'span-12', id: 'rd-done' }) + banner(c);
   };
   function ended() {
     var no = state.ended === 'no';
     return panel(no ? 'سُجّل قرار المريض: لا' : 'حُفظ القرار معلّقًا', no ? 'The patient’s decision is recorded: no' : 'Saved as pending',
       '<div id="rd-ended" data-ended="' + state.ended + '">' + (no
-        ? note('stop', 'لن تُجهَّز رسالة توعية ولا رابط، ولم يُطرح أي سؤال عن الأسرة. يمكن للمريض تغيير قراره لاحقًا مع المستشار أو من بوابة المستفيد.', 'No awareness message or link will be prepared, and no question about the family was asked. The patient can change his decision later with the counsellor or from My SIMAT.')
+        ? note('stop', 'لن تُجهَّز دعوة ولا رابط، ولم يُطرح أي سؤال عن الأسرة. يمكن للمريض تغيير قراره لاحقًا مع المستشار أو من بوابة المستفيد.', 'No invitation or link will be prepared, and no question about the family was asked. The patient can change his decision later with the counsellor or from My SIMAT.')
         : note('clock', 'لم يُطرح أي سؤال عن الأسرة ولم يُجهَّز شيء. تظهر هذه النتيجة بعلامة «قرار معلّق» في الخطوة الأولى، ليُستأنف المسار حين يقرّر المريض.', 'No question about the family was asked and nothing was prepared. This result shows as “Decision pending” in the first step, so the pathway can resume when the patient decides.')) + '</div>' + nothingSent(), { id: 'rd-done' });
   }
 
@@ -361,7 +361,7 @@
     var chips = '<div class="pc-acts"><span class="chip neu"><span class="mono">' + r.id + '</span></span>' + reviewChip(c) + '</div>';
     v.setAttribute('data-step', state.ended ? 'ended' : state.step);
     v.setAttribute('data-staff', state.staff);
-    v.innerHTML = head('مكتب النتائج', 'Result desk', 'من نتيجة في نظام المختبر إلى رسالة توعية ترسلها سمات بموافقة المريض: أدوار فقط، ولا يجمع الموظف أسماء الأقارب ولا أرقامهم.', 'From a result in the laboratory system to an awareness message SIMAT sends with the patient’s consent: roles only, and staff collect no relative’s name or number.', chips) +
+    v.innerHTML = head('مكتب النتائج', 'Result desk', 'من نتيجة في نظام المختبر إلى دعوة ترسلها سمات بموافقة المريض: أدوار فقط، ولا يجمع الموظف أسماء الأقارب ولا أرقامهم.', 'From a result in the laboratory system to an invitation SIMAT sends with the patient’s consent: roles only, and staff collect no relative’s name or number.', chips) +
       stepper() + '<div class="cx-grid">' + (state.ended ? ended() : V[state.step]()) + '</div>' + nav();
     S.hydrateIcons(v);
   }

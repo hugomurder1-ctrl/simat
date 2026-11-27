@@ -3,7 +3,16 @@
    Works without core.js (clinical.html) by falling back to its own language detection. */
 (function () {
   'use strict';
-  var KEY = 'simat-tour', STEPS = window.SIMAT_TOUR || [];
+  /* several tours share one engine: the full tour (window.SIMAT_TOUR) and the short judge-card tours (window.SIMAT_TOURS.j1–j3),
+     chosen by ?ts=<name> and remembered for the session while that tour runs */
+  var HASHSTART = false, KEY = 'simat-tour', SKEY = 'simat-tourset', MAIN = window.SIMAT_TOUR || [], SETS = window.SIMAT_TOURS || {};
+  var SET = (function () {
+    var m = location.search.match(/[?&]ts=([a-z0-9]+)/i); if (m && SETS[m[1]]) return m[1];
+    var h = (location.hash || '').match(/^#(j[0-9])$/); if (h && SETS[h[1]]) { HASHSTART = true; return h[1]; }
+    try { var v = sessionStorage.getItem(SKEY); return v && SETS[v] ? v : null; } catch (e) { return null; }
+  })();
+  try { if (SET) sessionStorage.setItem(SKEY, SET); } catch (e) {}
+  var STEPS = SET ? SETS[SET] : MAIN;
   if (!STEPS.length) return;
 
   function lang() { var l = document.documentElement.getAttribute('data-lang') || document.documentElement.getAttribute('lang') || 'ar'; return l.slice(0, 2) === 'en' ? 'en' : 'ar'; }
@@ -150,7 +159,7 @@
     if (!samePage(s.page)) {
       store(i);
       /* the home page is the site root on the host, so address it as './' rather than by file name */
-      var url = (s.page === 'index.html' ? './' : s.page) + '?tour=' + i + (s.hash ? '#' + s.hash : '');
+      var url = (s.page === 'index.html' ? './' : s.page) + '?tour=' + i + (SET ? '&ts=' + SET : '') + (s.hash ? '#' + s.hash : '');
       location.href = url; return;
     }
     if (s.hash != null && (location.hash || '').replace('#', '') !== s.hash) {
@@ -161,10 +170,12 @@
 
   function stop(done) {
     token++; store(null); cur = null; target = null;
+    /* a judge-card tour hands over to the full tour afterwards: the Guided tour button starts the full one */
+    if (SET) { SET = null; STEPS = MAIN; try { sessionStorage.removeItem(SKEY); } catch (e) {} if (ui) { ui.remove(); ui = null; } }
     if (raf) cancelAnimationFrame(raf); raf = null;
     if (ui) ui.classList.remove('on');
     document.documentElement.classList.remove('touring');
-    try { if (/[?&]tour=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    try { if (/[?&](tour|ts)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
     if (done && window.SIMAT && window.SIMAT.toast) window.SIMAT.toast(window.SIMAT.L('انتهت الجولة. استكشف بحرية.', 'Tour complete. Explore freely.'), 'check');
   }
 
@@ -210,6 +221,8 @@
     syncClinicalLang();
     setTimeout(floatLauncher, 400);
     var i = stored();
+    /* a judge-card tour can also start from a plain #j1 / #j2 / #j3 on the home page (used by the preview link) */
+    if (HASHSTART) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (i == null) i = 0; }
     if (i == null || !STEPS[i]) return;
     if (!samePage(STEPS[i].page)) { store(null); return; }
     setTimeout(function () { show(i); }, 150);

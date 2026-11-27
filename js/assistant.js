@@ -170,7 +170,7 @@
     letter: {
       t: ['كيف تُبلَّغ أسرتي؟', 'How are my relatives told?'],
       b: function (c) { return [
-        ['بموافقتك المكتوبة، تختار في بوابة المستفيد من تريد إبلاغه من أقاربك المعنيّين، وتُدخل أرقامهم حسب صلة القرابة، فترسل لهم سمات رسالة توعية بالفحص. الرسالة لا تذكر اسمك ولا الحالة ولا أي نتيجة.', 'With your written consent, you choose in My SIMAT which concerned relatives to notify and enter their numbers by family role, and SIMAT sends them a screening-awareness message. The message names neither you nor the condition and contains no result.'],
+        ['بموافقتك المكتوبة، تختار في بوابة المستفيد من تريد إبلاغه من أقاربك المعنيّين، وتُدخل أرقامهم حسب صلة القرابة، فترسل لهم سمات دعوة بالفحص. الرسالة لا تذكر اسمك ولا الحالة ولا أي نتيجة.', 'With your written consent, you choose in My SIMAT which concerned relatives to notify and enter their numbers by family role, and SIMAT sends them a screening-invitation. The message names neither you nor the condition and contains no result.'],
         ['أنت من يقرر هل تُرسل ولمن، أو لا تُرسل لأحد. موظفو {prov} لا يتواصلون مع أقاربك ولا يجمعون أرقامهم، وتُستخدم الأرقام للإرسال فقط. ومن يقبل يفتح رابطه الخاص ويوافق بنفسه قبل أي سجل.', 'You decide whether it is sent and to whom, or to no one. Staff at {prov} never contact your relatives or collect their numbers, and the numbers are used for sending only. A relative who accepts opens his private link and gives his own consent before any record exists.'],
         ['يمكنك سحب موافقتك في أي وقت، فيتوقف الرابط عن العمل.', 'You can withdraw your consent at any time, and the link stops working.']
       ]; },
@@ -180,12 +180,12 @@
     gotletter: {
       t: ['لماذا وصلتني هذه الرسالة؟', 'Why did I receive this message?'],
       b: function (c) { return [
-        ['وصلتك من سمات رسالة توعية بالفحص، لأن أحد أفراد العائلة وافق على إرسالها. الرسالة لا تذكر اسم أحد ولا الحالة ولا أي نتيجة، ومعناها أن فحصًا بسيطًا متاح لك إن رغبت.', 'SIMAT sent you a screening-awareness message because a family member agreed to it being sent. It names no one, no condition and no result; it means a simple test is available to you if you want it.'],
+        ['وصلتك من سمات دعوة بالفحص، لأن أحد أفراد العائلة وافق على إرسالها. الرسالة لا تذكر اسم أحد ولا الحالة ولا أي نتيجة، ومعناها أن فحصًا بسيطًا متاح لك إن رغبت.', 'SIMAT sent you a screening-invitation because a family member agreed to it being sent. It names no one, no condition and no result; it means a simple test is available to you if you want it.'],
         ['وصول الرسالة لا يعني أنك مريض، ولا يعني أنك تحمل الصفة. الفحص وحده يجيب عن ذلك.', 'Receiving the letter does not mean you are ill, and does not mean you carry the trait. Only a test can answer that.'],
         ['لا شيء مطلوب منك، ويحق لك ألا تعرف: إن تجاهلت الرسالة لا يُسجَّل عنك شيء. وإن أردت، تفتح رابطك الخاص وتوافق بنفسك، فترى الفحص المقترح لك، ويمكنك إجراؤه في أي مختبر مرخّص.', 'Nothing is required of you, and you have the right not to know: if you ignore the message, nothing about you is recorded. If you wish, you open your private link and give your own consent, then see the test suggested for you, which you can have at any licensed laboratory.']
       ]; },
       kw: ['وصلتني رساله', 'جاتني رساله', 'جتني رساله', 'وصلني رابط', 'جاني رابط', 'الرساله اللي وصلتني', 'ليش انا', 'لماذا انا', 'مين ارسل', 'من ارسل', 'من المرسل', 'مين اللي', 'received', 'got a letter', 'got a text', 'got an sms', 'got a message', 'text from simat', 'sms from simat', 'message from simat', 'وصلني مسج', 'جاني مسج', 'رساله من سمات', 'why me', 'who sent'],
-      rel: ['inherit', 'test', 'privacy'], src: ['تصميم المنصة: رسالة التوعية', 'Platform design: awareness message']
+      rel: ['inherit', 'test', 'privacy'], src: ['تصميم المنصة: الدعوة', 'Platform design: invitation']
     },
     test: {
       t: ['ما الفحص، وكيف يُجرى؟', 'What is the test, and how is it done?'],
@@ -257,7 +257,7 @@
       b: function () { return [
         ['الأقارب يتشاركون جزءًا من جيناتهم، لذلك يرتفع احتمال أن يحمل الزوجان القريبان الصفة نفسها.', 'Relatives share some of their genes, so a couple who are related are more likely to both carry the same trait.'],
         ['هذا لا يعني أن زواج الأقارب يسبب المرض حتمًا. الذي يحسم الأمر هو نتيجة فحص الطرفين.', 'This does not mean marrying a relative always causes the condition. What settles it is the test result of both partners.'],
-        ['وإن كان سؤالك عن أبناء عمومتك أو خؤولتك أنفسهم: فهم خطوة لاحقة، لا يُبلَّغون في الجولة الأولى، وتُرسل لهم رسالة التوعية فقط بعد أن يتبيّن أن والدهم أو والدتهم يحمل الصفة. والفحص وحده يجيب إن كانوا يحملونها.', 'If your question is about your first cousins themselves: they are a later step. They are not notified in the first round and are sent the awareness message only after their own parent is found to carry the trait. Only a test can show whether they carry it.']
+        ['وإن كان سؤالك عن أبناء عمومتك أو خؤولتك أنفسهم: فهم خطوة لاحقة، لا يُبلَّغون في الجولة الأولى، وتُرسل لهم الدعوة فقط بعد أن يتبيّن أن والدهم أو والدتهم يحمل الصفة. والفحص وحده يجيب إن كانوا يحملونها.', 'If your question is about your first cousins themselves: they are a later step. They are not notified in the first round and are sent the invitation only after their own parent is found to carry the trait. Only a test can show whether they carry it.']
       ]; },
       kw: ['زواج الاقارب', 'بنت عمي', 'ولد عمي', 'ابن عمي', 'بنت خالي', 'ولد خالي', 'قريبتي', 'قرابه', 'cousin', 'consanguin', 'related to me'],
       rel: ['partner', 'inherit'], src: ['محتوى الاستشارة الوراثية', 'Genetic counselling content']
@@ -266,7 +266,7 @@
       t: ['من يرى نتيجتي؟', 'Who can see my result?'],
       b: function (c) { return [
         ['نتيجتك في ملفك لدى {prov}، ويراها فريقك العلاجي فقط. لا تُشارك مع جهة عملك ولا مع أي طرف آخر دون موافقتك.', 'Your result is in your file at {prov} and is seen only by your care team. It is not shared with your employer or any other party without your consent.'],
-        ['أقاربك لا يرون نتيجتك، ورسالة التوعية لا تذكر اسمك ولا الحالة. وإذا وافق قريب وفحص، فلا ترى أنت نتيجته. الربط بين الملفات لا يحدث إلا بموافقة الطرفين.', 'Your relatives do not see your result, and the awareness message names neither you nor the condition. If a relative consents and tests, you do not see theirs. Files are linked only if both sides consent.'],
+        ['أقاربك لا يرون نتيجتك، والدعوة لا تذكر اسمك ولا الحالة. وإذا وافق قريب وفحص، فلا ترى أنت نتيجته. الربط بين الملفات لا يحدث إلا بموافقة الطرفين.', 'Your relatives do not see your result, and the invitation names neither you nor the condition. If a relative consents and tests, you do not see theirs. Files are linked only if both sides consent.'],
         ['المنصة مصمّمة لتتوافق مع نظام حماية البيانات الشخصية، ولتُستضاف بياناتها داخل المملكة. وفي هذا النموذج لا تغادر أي بيانات جهازك.', 'The platform is designed to align with the Personal Data Protection Law and to host its data inside the Kingdom. In this demo, no data leaves your device.']
       ]; },
       kw: ['خصوصيه', 'سريه', 'يشوف', 'يطلع علي', 'يعرف احد', 'احد يدري', 'جهه عملي', 'شغلي', 'وظيفتي', 'بياناتي', 'معلوماتي', 'privacy', 'private', 'confidential', 'who sees', 'employer', 'job', 'my data', 'secret'],
@@ -275,7 +275,7 @@
     withdraw: {
       t: ['هل أستطيع سحب موافقتي؟', 'Can I withdraw my consent?'],
       b: function () { return [
-        ['نعم، في أي وقت ومن بوابتك مباشرة. عند السحب يتوقف رابط رسالة التوعية عن العمل ويتوقف استخدام بياناتك في هذا الغرض.', 'Yes, at any time, directly from your portal. On withdrawal the awareness-message link stops working and your data stop being used for this purpose.'],
+        ['نعم، في أي وقت ومن بوابتك مباشرة. عند السحب يتوقف رابط الدعوة عن العمل ويتوقف استخدام بياناتك في هذا الغرض.', 'Yes, at any time, directly from your portal. On withdrawal the awareness-message link stops working and your data stop being used for this purpose.'],
         ['السحب لا يؤثر في رعايتك الطبية.', 'Withdrawing does not affect your medical care.']
       ]; },
       kw: ['سحب', 'اسحب', 'الغي', 'الغاء', 'حذف', 'احذف', 'امسح', 'تراجع', 'withdraw', 'cancel', 'delete', 'remove', 'opt out'],
@@ -353,11 +353,11 @@
     knowme: {
       t: ['هل سيعرف أقاربي أنني أنا؟', 'Will my relatives know it was me?'],
       b: function () { return [
-        ['رسالة التوعية تصل من سمات، ولا تذكر اسمك ولا الحالة ولا نتيجتك. ولا يرى أي قريب نتيجتك.', 'The awareness message comes from SIMAT and names neither you, nor the condition, nor your result. No relative ever sees your result.'],
+        ['الدعوة تصل من سمات، ولا تذكر اسمك ولا الحالة ولا نتيجتك. ولا يرى أي قريب نتيجتك.', 'The invitation comes from SIMAT and names neither you, nor the condition, nor your result. No relative ever sees your result.'],
         ['قد يستنتج بعض الأقارب أنها جاءت من داخل العائلة، فهذا لا يمكن منعه تمامًا. وإن فضّلت أن تحدّثهم بنفسك، فذلك قرارك.', 'Some relatives may guess it came from within the family; that cannot be ruled out completely. If you would rather tell them yourself, that is your decision.']
       ]; },
       kw: ['اني انا', 'انه انا', 'انا اللي', 'يعرفون اني', 'يعرفوا اني', 'بيعرفون اني', 'يعرفون مين', 'بيعرفون', 'يدرون اني', 'يعرفون انه انا', 'يعرف انه انا', 'اسمي', 'هويتي', 'know it was me', 'know it is me', 'find out it was me', 'my name', 'my identity', 'anonymous'],
-      rel: ['letter', 'privacy'], src: ['تصميم المنصة: رسالة التوعية', 'Platform design: awareness message']
+      rel: ['letter', 'privacy'], src: ['تصميم المنصة: الدعوة', 'Platform design: invitation']
     },
     facility: {
       t: ['أنا من منشأة صحية: كم تكلفة سمات؟', 'I work at a healthcare provider: what does SIMAT cost?'],
@@ -451,7 +451,7 @@
     carrier: ['وصلتني نتيجة تقول إنني حامل للصفة', 'I got a result saying I carry a trait'],
     couple: ['أنا والطرف الآخر حاملان للصفة', 'My partner and I both carry the trait'],
     newborn: ['وصلتني نتيجة فحص طفلي المولود', 'I got my newborn’s screening result'],
-    relative: ['وصلتني رسالة توعية من سمات', 'I received an awareness message from SIMAT']
+    relative: ['وصلتني دعوة من سمات', 'I received an invitation from SIMAT']
   };
 
   var S = {
@@ -460,7 +460,7 @@
     hello: ['أهلًا بك. أنا مساعد سمات. أشرح بلغة بسيطة، وخطوة بخطوة، ما تعنيه نتائج مثل نتيجتك بصورة عامة. لا أشخّص أحدًا، وشرح نتيجتك أنت يصلك بعد اعتماد المختص.', 'Welcome. I am the SIMAT assistant. I explain in plain language, step by step, what results like yours mean in general. I do not diagnose anyone, and the explanation of your own result reaches you after a specialist approves it.'],
     hello2: ['يمكنك الضغط على الاقتراحات، أو كتابة سؤالك بكلماتك في أي وقت. ما الذي جاء بك اليوم؟', 'You can tap the suggestions, or type your question in your own words at any time. What brings you here today?'],
     askCond: ['عن أي حالة تتحدث النتيجة؟', 'Which condition is the result about?'],
-    askCondRel: ['رسالة التوعية لا تذكر أي حالة. إن فتحت رابطك الخاص ووافقت، تظهر لك الحالة والفحص المقترح؛ اختر الحالة المذكورة هناك لأشرح لك عنها.', 'The awareness message names no condition. If you opened your private link and consented, it shows the condition and the suggested test; pick the condition shown there and I will explain it.'],
+    askCondRel: ['الدعوة لا تذكر أي حالة. إن فتحت رابطك الخاص ووافقت، تظهر لك الحالة والفحص المقترح؛ اختر الحالة المذكورة هناك لأشرح لك عنها.', 'The invitation names no condition. If you opened your private link and consented, it shows the condition and the suggested test; pick the condition shown there and I will explain it.'],
     condThal: ['الثلاسيميا بيتا', 'Beta thalassaemia'], condScd: ['الخلية المنجلية', 'Sickle cell'], condCf: ['التليف الكيسي', 'Cystic fibrosis'], condOther: ['حالة أخرى / لست متأكدًا', 'Something else / not sure'],
     start: ['ممتاز. سنمرّ على {n} نقاط أساسية، ويمكنك التوقف أو السؤال عن أي شيء بينها.', 'Good. We will go through {n} core points, and you can stop or ask about anything in between.'],
     cont: ['التالي: ', 'Next: '],
@@ -641,7 +641,7 @@
       if (st.seen.indexOf('means') >= 0 || st.seen.indexOf('newborn') >= 0) o.push(sub(['حمل {trait} ليس مرضًا ولا يحتاج إلى علاج.', 'Carrying {trait} is not a disease and needs no treatment.'], c));
       if (st.seen.indexOf('inherit') >= 0) o.push(['الحالة تظهر فقط إذا ورث الطفل نسخة متغيّرة من كلا الوالدين، والاحتمال يتكرر في كل حمل.', 'The condition appears only if a child inherits a changed copy from both parents, and the chance repeats in every pregnancy.']);
       if (st.seen.indexOf('partner') >= 0 || st.seen.indexOf('inherit') >= 0) o.push(['نتيجة الطرف الآخر هي التي تحسم الاحتمالات.', 'The other partner’s result is what settles the chances.']);
-      if (st.seen.indexOf('family') >= 0 || st.seen.indexOf('letter') >= 0) o.push(['رسالة التوعية لا تذكر اسمك ولا الحالة، وترسلها سمات فقط لمن تختار.', 'The awareness message names neither you nor the condition, and SIMAT sends it only to the relatives you choose.']);
+      if (st.seen.indexOf('family') >= 0 || st.seen.indexOf('letter') >= 0) o.push(['الدعوة لا تذكر اسمك ولا الحالة، وترسلها سمات فقط لمن تختار.', 'The invitation names neither you nor the condition, and SIMAT sends it only to the relatives you choose.']);
       if (st.seen.indexOf('gotletter') >= 0) o.push(['وصول الرسالة لا يعني أنك تحمل الصفة. الفحص اختياري ويجيب عن ذلك.', 'Receiving the message does not mean you carry the trait. The test is optional and answers that.']);
       return o;
     }

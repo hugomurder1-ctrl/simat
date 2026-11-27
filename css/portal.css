@@ -403,6 +403,7 @@ details.more .body { padding-top: 14px; display: grid; gap: 12px; }
 .fam-key .k.inv { background: #FFFBEA; border-color: #E0BE3A; position: relative; }
 .fam-key .k.base { background: #fff; border-color: #C9D6C4; border-style: dashed; }
 .fam-key .k.next { background: #fff; border-color: #E0BE3A; border-style: dashed; flex: none; }
+.fam-key .k.aff { background: #FDF1EA; border-color: #B4532A; }
 .fam-key .fk-next { max-width: 560px; }
 
 /* ---------- B2B: provider line, family letter status and sharing ---------- */

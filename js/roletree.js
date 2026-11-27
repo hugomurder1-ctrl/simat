@@ -6,9 +6,9 @@
 (function () {
   var W = 150, H = 62;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  // kind: me (the patient / the session's subject), inv (relatives concerned: reached only by an awareness message the patient shares himself),
+  // kind: me (the patient / the session's subject), inv (relatives concerned: reached only by an invitation the patient shares himself),
   // base (shown only to place the family), partner (tested inside the same premarital request), sub (the child the session is about),
-  // next (first cousins, third-degree: not concerned in the first round; offered the awareness message only after their own parent,
+  // next (first cousins, third-degree: not concerned in the first round; offered the invitation only after their own parent,
   // the patient's aunt or uncle, is found to carry the trait). Drawn with class "rt-next" and data-rt-state="next".
   function layout(spec) {
     var me = spec.me || ['المريض', 'Patient'], n;
@@ -99,9 +99,9 @@
     };
     var legend = '<div class="rt-key" style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:#58714F;margin-top:10px">' +
       k('#103500', '#103500', 0, 0, spec.meKey ? spec.meKey[0] : 'المريض', spec.meKey ? spec.meKey[1] : 'The patient') +
-      k('#FFFBEA', '#E0BE3A', 0, 1, 'معنيّ بالفحص · لا تصله إلا رسالة توعية ترسلها سمات إن شاء المريض', 'Concerned · reached only by an awareness message the patient chooses to share') +
+      k('#FFFBEA', '#E0BE3A', 0, 1, 'معنيّ بالفحص · لا تصله إلا دعوة ترسلها سمات إن شاء المريض', 'Concerned · reached only by an invitation the patient chooses to share') +
       (hasNext ? '<span class="rt-key-next" data-rt-state="next" style="display:inline-flex;align-items:center;gap:8px"><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><rect x="1" y="1" width="24" height="16" rx="5" fill="#FFFFFF" stroke="#E0BE3A" stroke-width="2" stroke-dasharray="3 3"/><circle cx="' + (ar ? 6 : 20) + '" cy="6" r="3" fill="#FFFFFF" stroke="#E0BE3A" stroke-width="1.5"/></svg>' +
-        esc(ar ? 'خطوة لاحقة · أبناء العمومة والخؤولة: غير معنيّين في الجولة الأولى؛ تُقدَّم لهم رسالة التوعية فقط بعد أن يتبيّن أن والدهم أو والدتهم (عمّ المريض أو عمّته أو خاله أو خالته) يحمل الصفة' : 'Next step · cousins: not concerned in the first round; offered the awareness message only after their own parent (the patient’s aunt or uncle) is found to carry the trait') + '</span>' : '') +
+        esc(ar ? 'خطوة لاحقة · أبناء العمومة والخؤولة: غير معنيّين في الجولة الأولى؛ تُقدَّم لهم الدعوة فقط بعد أن يتبيّن أن والدهم أو والدتهم (عمّ المريض أو عمّته أو خاله أو خالته) يحمل الصفة' : 'Next step · cousins: not concerned in the first round; offered the invitation only after their own parent (the patient’s aunt or uncle) is found to carry the trait') + '</span>' : '') +
       (spec.layout === 'parents' ? k('#E3F4F2', '#00717A', 0, 0, 'موضوع الجلسة', 'Subject of the session') : '') +
       k('#FFFFFF', '#C9D6C4', 1, 0, 'للتوضيح فقط', 'For context only') + '</div>' +
       '<p class="rt-note" style="margin:8px 0 0;font-size:13px;color:#58714F">' + esc(ar ? 'بالأدوار فقط، كما يراها المريض: لا أسماء ولا أعمار ولا نتائج ولا سجلات للأقارب. لا تحتفظ المنشأة بشجرة معرَّفة للأسرة؛ ولا يكون للقريب سجل إلا إذا سجّل بنفسه، فيكون سجله الخاص، ولا يظهر على الشجرة مسجَّلًا إلا إذا وافق أيضًا على ربط ملفه.' : 'Roles only, as the patient sees it: no relatives’ names, ages, results or records. The provider holds no identified family tree; a relative has a record only if he registers himself, and it is his own; he appears on the tree as registered only if he also consented to linking.') + '</p>';

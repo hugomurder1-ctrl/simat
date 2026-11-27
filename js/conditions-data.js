@@ -172,8 +172,8 @@ window.SIMAT_CONDITIONS = [
   "in_premarital_screening": false,
   "min_age_to_invite": 18,
   "min_age_note": {
-   "en": "Team default, pending clinical review: under-18s are not invited directly; they are referred through the guardian and clinician. An affected child's own siblings are handled by the treating doctor, not by an awareness message.",
-   "ar": "قيمة افتراضية من الفريق بانتظار المراجعة السريرية: من هم دون 18 لا يُدعون مباشرة، بل يُحالون عبر وليّ الأمر والطبيب. وإخوة الطفل المصاب يتولّاهم الطبيب المعالج مباشرة، لا رسالة توعية."
+   "en": "Team default, pending clinical review: under-18s are not invited directly; they are referred through the guardian and clinician. An affected child's own siblings are handled by the treating doctor, not by an invitation.",
+   "ar": "قيمة افتراضية من الفريق بانتظار المراجعة السريرية: من هم دون 18 لا يُدعون مباشرة، بل يُحالون عبر وليّ الأمر والطبيب. وإخوة الطفل المصاب يتولّاهم الطبيب المعالج مباشرة، لا دعوة."
   },
   "cascade_cutoff": 0.25,
   "cutoff_note": {
